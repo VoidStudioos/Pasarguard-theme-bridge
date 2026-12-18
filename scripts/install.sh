@@ -161,6 +161,10 @@ if [[ "${SCOPE}" == "all" || "${SCOPE}" == "dashboard" ]]; then
       fetch_file "${REPO_RAW}/core/presets.js" "${asset_dir}/presets.js"
       fetch_file "${REPO_RAW}/${local_css}" "${asset_dir}/theme.css"
       fetch_file "${REPO_RAW}/${local_js}" "${asset_dir}/theme.js"
+      if [[ "${THEME}" == "bridgevpn" ]]; then
+        fetch_file "${REPO_RAW}/themes/bridgevpn/assets/bridge-logo.jpg" "${asset_dir}/logos/bridge-logo.jpg" || true
+        fetch_file "${REPO_RAW}/themes/bridgevpn/assets/bridge-banner.jpg" "${asset_dir}/logos/bridge-banner.jpg" || true
+      fi
 
       patch_dashboard_html "${dir}/index.html" "/statics/theme-bridge/theme.css" "/statics/theme-bridge/presets.js" "/statics/theme-bridge/theme.js"
       patch_dashboard_html "${dir}/404.html" "/statics/theme-bridge/theme.css" "/statics/theme-bridge/presets.js" "/statics/theme-bridge/theme.js"

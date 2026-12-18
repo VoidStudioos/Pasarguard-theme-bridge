@@ -96,7 +96,17 @@
     .theme-dot { width:10px; height:10px; border-radius:50%; }
 
     /* Hero Card + SVG Gauge */
-    .hero-card { padding:22px 20px; display:flex; flex-direction:column; gap:18px; }
+    .hero-card {
+      padding:22px 20px; display:flex; flex-direction:column; gap:18px; position:relative; overflow:hidden;
+    }
+    .hero-card::after {
+      content:''; position:absolute; inset:0; pointer-events:none; opacity:0.14;
+      background:url('/statics/theme-bridge/logos/bridge-banner.jpg') center/cover no-repeat;
+      mask-image:linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 90%);
+      -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 90%);
+      z-index:0;
+    }
+    .hero-card > * { position:relative; z-index:1; }
     .user-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
     .user-identity { display:flex; align-items:center; gap:12px; }
     .avatar {
@@ -210,25 +220,15 @@
   <div class="container">
     <header class="glass topbar">
       <div class="brand">
-        <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-          <defs>
-            <linearGradient id="bv-g" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#22d3ee"/><stop offset="50%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#2563eb"/>
-            </linearGradient>
-          </defs>
-          <rect x="10" y="10" width="100" height="100" rx="28" fill="#07101f" stroke="url(#bv-g)" stroke-width="4"/>
-          <path d="M24 78 C40 40, 80 40, 96 78" stroke="url(#bv-g)" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M38 36 V84 M82 36 V84" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/>
-          <path d="M52 49 V76 M60 47 V76 M68 49 V76" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M20 77 H100" stroke="url(#bv-g)" stroke-width="5" stroke-linecap="round"/>
-        </svg>
+        <img class="brand-logo" src="/statics/theme-bridge/logos/bridge-logo.jpg" alt="Bridge" style="border-radius:12px;object-fit:cover" onerror="this.style.display='none'" />
         <div>
-          <div class="brand-title">BridgeVPN</div>
+          <div class="brand-title">Bridge</div>
           <div class="brand-sub" data-i18n="subtitle">پنل اشتراک امن و پرسرعت</div>
         </div>
       </div>
 
       <div class="topbar-actions">
+        <a href="https://t.me/bridge_sup" target="_blank" rel="noreferrer" class="pill-btn" data-i18n="support">پشتیبانی تلگرام</a>
         <button type="button" class="pill-btn" onclick="openQrModal(SUB_DATA.links.subscription)" data-i18n="subQr">QR اشتراک</button>
         <select id="language-select" class="lang-select" aria-label="Language">
           <option value="fa">فارسی</option>
@@ -412,7 +412,7 @@
 
     const I18N = {
       fa: {
-        dir:'rtl', subtitle:'پنل اشتراک امن و پرسرعت', subQr:'QR اشتراک', moreInfo:'اطلاعات بیشتر',
+        dir:'rtl', support:'پشتیبانی تلگرام', subtitle:'پنل اشتراک امن و پرسرعت', subQr:'QR اشتراک', moreInfo:'اطلاعات بیشتر',
         accountLabel:'شناسه کاربری BridgeVPN', usedLabel:'مصرف‌شده:', totalLabel:'حجم کل:',
         remainingTraffic:'حجم باقی‌مانده', remainingDays:'روزهای باقی‌مانده', unlimited:'نامحدود', daysUnit:'روز',
         copySub:'کپی لینک اشتراک', copyMihomo:'کپی لینک Clash / Mihomo', copyJson:'کپی لینک Xray JSON',
@@ -422,7 +422,7 @@
         active:'فعال', limited:'اتمام حجم', on_hold:'در انتظار اتصال', expired:'منقضی', disabled:'غیرفعال'
       },
       en: {
-        dir:'ltr', subtitle:'High-Speed Encrypted Access', subQr:'Sub QR', moreInfo:'More Info',
+        dir:'ltr', support:'Telegram Support', subtitle:'High-Speed Encrypted Access', subQr:'Sub QR', moreInfo:'More Info',
         accountLabel:'BridgeVPN Account', usedLabel:'Used:', totalLabel:'Total:',
         remainingTraffic:'Remaining Data', remainingDays:'Days Remaining', unlimited:'Unlimited', daysUnit:'days',
         copySub:'Copy Subscription Link', copyMihomo:'Copy Clash / Mihomo', copyJson:'Copy Xray JSON',
