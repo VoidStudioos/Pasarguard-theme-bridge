@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="bv-grad-main" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="50%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+    <linearGradient id="bv-grad-glow" x1="20" y1="85" x2="100" y2="35" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.35" />
+    </linearGradient>
+    <filter id="bv-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#06b6d4" flood-opacity="0.45" />
+    </filter>
+  </defs>
+  <!-- Outer Shield / Squircle -->
+  <rect x="10" y="10" width="100" height="100" rx="28" fill="#07101f" stroke="url(#bv-grad-main)" stroke-width="3.5" />
+  <rect x="16" y="16" width="88" height="88" rx="22" fill="url(#bv-grad-main)" fill-opacity="0.1" />
+  <!-- Suspension Bridge Towers & Arch -->
+  <g filter="url(#bv-shadow)">
+    <!-- Main Arch -->
+    <path d="M24 78 C40 40, 80 40, 96 78" stroke="url(#bv-grad-main)" stroke-width="6.5" stroke-linecap="round" />
+    <!-- Secondary Cable Arch -->
+    <path d="M28 66 C46 50, 74 50, 92 66" stroke="url(#bv-grad-glow)" stroke-width="3" stroke-linecap="round" />
+    <!-- Left & Right Towers -->
+    <path d="M38 36 V84" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round" />
+    <path d="M82 36 V84" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round" />
+    <!-- Vertical Suspension Cables -->
+    <path d="M52 49 V76 M60 47 V76 M68 49 V76" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.85" />
+    <!-- Bridge Deck -->
+    <path d="M20 77 H100" stroke="url(#bv-grad-main)" stroke-width="5" stroke-linecap="round" />
+    <!-- Data Wave Beneath -->
+    <path d="M32 89 Q46 84 60 89 T88 89" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round" stroke-opacity="0.7" />
+  </g>
+</svg>

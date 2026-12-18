@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="bridge-cyan">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>{{ user.username }} — Subscription</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <style>
+    :root {
+      --bg: #060b16; --bg-2: #030711; --card: rgba(11, 19, 36, 0.78);
+      --border: rgba(56, 189, 248, 0.22); --text: #f1f5f9; --muted: #94a3b8;
+      --accent: #06b6d4; --accent-2: #3b82f6;
+      --glow-a: rgba(6, 182, 212, 0.24); --glow-b: rgba(59, 130, 246, 0.18);
+      --radius: 18px; --blur: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Vazirmatn', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 70% 50% at 15% -5%, var(--glow-a), transparent 68%),
+        radial-gradient(ellipse 60% 45% at 88% 105%, var(--glow-b), transparent 68%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px 14px 72px;
+    }
+
+    .container { max-width: 840px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 1; }
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(var(--blur)) saturate(140%);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 45px -15px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-logo-wrap {
+      width: 44px; height: 44px; border-radius: 12px; overflow: hidden;
+      display:flex; align-items:center; justify-content:center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101a; font-weight: 900; font-size: 1.2rem;
+      box-shadow: 0 6px 18px -4px var(--glow-a);
+    }
+    .brand-logo-wrap img { width:100%; height:100%; object-fit:cover; }
+    .brand-title { font-size: 1.15rem; font-weight: 800; }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); }
+    .topbar-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+    .pill-btn, .lang-select {
+      display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px;
+      border:1px solid var(--border); background:rgba(255,255,255,0.04); color:var(--text);
+      font-family:inherit; font-size:0.78rem; font-weight:600; cursor:pointer; text-decoration:none;
+    }
+    .lang-select option { background:#0b1324; color:#f1f5f9; }
+    .pill-btn:hover, .lang-select:hover { border-color:var(--accent); background:rgba(255,255,255,0.09); }
+
+    .theme-strip { display:flex; align-items:center; gap:8px; padding:10px 14px; overflow-x:auto; scrollbar-width:none; }
+    .theme-strip::-webkit-scrollbar { display:none; }
+    .theme-chip {
+      display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px;
+      border:1px solid var(--border); background:transparent; color:var(--muted);
+      font-family:inherit; font-size:0.74rem; font-weight:600; white-space:nowrap; cursor:pointer;
+    }
+    .theme-chip.active, .theme-chip:hover { color:var(--text); border-color:var(--accent); background:rgba(255,255,255,0.06); }
+    .theme-dot { width:10px; height:10px; border-radius:50%; }
+
+    .hero-card { padding:22px 20px; display:flex; flex-direction:column; gap:18px; }
+    .user-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .user-identity { display:flex; align-items:center; gap:12px; }
+    .avatar {
+      width:48px; height:48px; border-radius:14px;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#03101a;
+      display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.2rem;
+    }
+    .username { font-size:1.2rem; font-weight:800; }
+    .status-badge { padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; }
+    .status-active { background:rgba(16,185,129,0.14); color:#34d399; border:1px solid rgba(16,185,129,0.35); }
+    .status-limited { background:rgba(245,158,11,0.14); color:#fbbf24; border:1px solid rgba(245,158,11,0.35); }
+    .status-on_hold { background:rgba(56,189,248,0.14); color:#38bdf8; border:1px solid rgba(56,189,248,0.35); }
+    .status-expired, .status-disabled { background:rgba(239,68,68,0.14); color:#f87171; border:1px solid rgba(239,68,68,0.35); }
+
+    .overview-split { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+    .gauge-wrap { position:relative; width:104px; height:104px; flex-shrink:0; }
+    .gauge-ring { width:100%; height:100%; }
+    .gauge-track { fill:none; stroke:rgba(148,163,184,0.16); stroke-width:9; }
+    .gauge-fill { fill:none; stroke:var(--accent); stroke-width:9; stroke-linecap:round; transition:stroke-dasharray 0.55s ease; }
+    .gauge-center { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:800; }
+
+    .usage-col { flex:1; min-width:220px; display:flex; flex-direction:column; gap:10px; }
+    .usage-labels { display:flex; justify-content:space-between; font-size:0.86rem; color:var(--muted); }
+    .usage-labels strong { color:var(--text); }
+    .progress-track { width:100%; height:10px; border-radius:999px; background:rgba(148,163,184,0.16); overflow:hidden; }
+    .progress-fill { height:100%; border-radius:999px; background:linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow:0 0 14px var(--glow-a); }
+
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:10px; }
+    .stat-tile { padding:12px 14px; border-radius:14px; background:rgba(255,255,255,0.03); border:1px solid rgba(148,163,184,0.14); }
+    .stat-label { font-size:0.75rem; color:var(--muted); margin-bottom:4px; }
+    .stat-value { font-size:0.96rem; font-weight:700; }
+
+    .quick-links-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; }
+    .btn-primary {
+      display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 15px;
+      border-radius:12px; border:none; background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:#03101a; font-family:inherit; font-size:0.82rem; font-weight:800; cursor:pointer; text-decoration:none;
+    }
+    .btn-ghost {
+      display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px;
+      border-radius:11px; border:1px solid var(--border); background:rgba(255,255,255,0.04);
+      color:var(--text); font-family:inherit; font-size:0.79rem; font-weight:600; cursor:pointer; text-decoration:none;
+    }
+
+    .socials-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:12px 16px; }
+    .social-pill {
+      display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:999px;
+      border:1px solid var(--border); background:rgba(255,255,255,0.05); color:var(--text);
+      font-size:0.8rem; font-weight:700; text-decoration:none; transition:all 0.16s ease;
+    }
+    .social-pill:hover { border-color:var(--accent); transform:translateY(-1px); background:rgba(255,255,255,0.1); }
+
+    .section { padding:18px 20px; display:flex; flex-direction:column; gap:14px; }
+    .section-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .section-title { font-size:1rem; font-weight:800; }
+
+    .links-list { display:flex; flex-direction:column; gap:9px; }
+    .link-row {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:11px 13px; border-radius:14px; background:rgba(255,255,255,0.03);
+      border:1px solid rgba(148,163,184,0.14); flex-wrap:wrap;
+    }
+    .link-meta { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+    .proto-badge { padding:3px 8px; border-radius:8px; font-size:0.7rem; font-weight:800; background:rgba(6,182,212,0.14); color:var(--accent); border:1px solid var(--border); }
+    .link-name { font-size:0.86rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .link-actions { display:flex; align-items:center; gap:6px; }
+
+    .apps-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(235px, 1fr)); gap:12px; }
+    .app-card { padding:14px; border-radius:15px; background:rgba(255,255,255,0.03); border:1px solid rgba(148,163,184,0.14); display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+    .app-top { display:flex; align-items:center; gap:10px; }
+    .app-icon { width:38px; height:38px; border-radius:10px; object-fit:cover; }
+    .app-name { font-size:0.92rem; font-weight:700; }
+    .app-plat { font-size:0.72rem; color:var(--muted); text-transform:uppercase; }
+    .app-desc { font-size:0.79rem; color:var(--muted); }
+    .app-btns { display:flex; flex-wrap:wrap; gap:6px; }
+
+    .toast {
+      position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(16px);
+      padding:9px 18px; border-radius:999px; background:var(--accent); color:#03101a;
+      font-size:0.82rem; font-weight:800; opacity:0; pointer-events:none;
+      transition:all 0.2s ease; z-index:1100;
+    }
+    .toast.visible { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    .modal-backdrop { position:fixed; inset:0; background:rgba(2,6,23,0.75); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; z-index:999; padding:16px; }
+    .modal-backdrop.open { display:flex; }
+    .modal-box { max-width:360px; width:100%; padding:22px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px; }
+    #qr-container { background:#ffffff; padding:12px; border-radius:16px; display:inline-flex; }
+
+    dialog#copy-dialog { margin:auto; padding:20px; border-radius:16px; border:1px solid var(--border); background:#0b1324; color:#f1f5f9; max-width:420px; width:92%; }
+    dialog#copy-dialog::backdrop { background:rgba(2,6,23,0.72); backdrop-filter:blur(6px); }
+    dialog#copy-dialog textarea { width:100%; margin:10px 0; padding:10px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:#fff; font-family:monospace; font-size:12px; }
+
+    /* Live Customizer Drawer */
+    #sub-studio-btn {
+      position: fixed; bottom: 16px; left: 16px; z-index: 998;
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+      background: var(--card); backdrop-filter: blur(18px); border: 1px solid var(--accent);
+      color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    #sub-studio-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 94vw); z-index: 1001;
+      background: rgba(11, 17, 30, 0.96); backdrop-filter: blur(24px); border-left: 1px solid var(--border);
+      color: #f1f5f9; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+      transform: translateX(100%); transition: transform 0.25s ease;
+    }
+    #sub-studio-drawer.open { transform: translateX(0); }
+    .st-field { display:flex; flex-direction:column; gap:4px; font-size:11.5px; }
+    .st-input { width:100%; padding:7px 10px; border-radius:8px; border:1px solid rgba(148,163,184,0.25); background:rgba(255,255,255,0.06); color:#fff; font-family:inherit; font-size:12px; }
+    .st-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .st-btn { padding:8px 10px; border-radius:9px; border:1px solid rgba(148,163,184,0.25); background:rgba(255,255,255,0.07); color:#fff; font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer; }
+
+    html[data-theme='arctic-frost'] {
+      --bg:#f1f5f9; --bg-2:#e2e8f0; --card:rgba(255,255,255,0.88);
+      --border:rgba(2,132,199,0.22); --text:#0f172a; --muted:#64748b;
+      --accent:#0284c7; --accent-2:#06b6d4; --glow-a:rgba(2,132,199,0.14); --glow-b:rgba(6,182,212,0.12);
+    }
+    html[data-theme='arctic-frost'] .btn-primary { color:#ffffff; }
+    html[data-theme='arctic-frost'] .lang-select option { background:#ffffff; color:#0f172a; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="glass topbar">
+      <div class="brand">
+        <div class="brand-logo-wrap" id="brand-logo-wrap">P</div>
+        <div>
+          <div class="brand-title" id="brand-name-el">Your VPN</div>
+          <div class="brand-sub" id="brand-sub-el">Fast & Secure Subscription</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a href="#" id="support-link-btn" target="_blank" rel="noreferrer" class="pill-btn" style="display:none" data-i18n="support">پشتیبانی</a>
+        <button type="button" class="pill-btn" onclick="openQrModal(SUB_DATA.links.subscription)" data-i18n="subQr">QR اشتراک</button>
+        <select id="language-select" class="lang-select" aria-label="Language">
+          <option value="fa">فارسی</option>
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+          <option value="zh">简体中文</option>
+        </select>
+      </div>
+    </header>
+
+    <nav class="glass theme-strip" id="theme-strip">
+      <button type="button" class="theme-chip" data-t="bridge-cyan" onclick="setTheme('bridge-cyan')"><span class="theme-dot" style="background:#06b6d4"></span>Bridge Cyan</button>
+      <button type="button" class="theme-chip" data-t="pasarguard-royal" onclick="setTheme('pasarguard-royal')"><span class="theme-dot" style="background:#f59e0b"></span>Royal Gold</button>
+      <button type="button" class="theme-chip" data-t="nebula-violet" onclick="setTheme('nebula-violet')"><span class="theme-dot" style="background:#8b5cf6"></span>Nebula Violet</button>
+      <button type="button" class="theme-chip" data-t="emerald-matrix" onclick="setTheme('emerald-matrix')"><span class="theme-dot" style="background:#10b981"></span>Emerald Matrix</button>
+      <button type="button" class="theme-chip" data-t="crimson-eclipse" onclick="setTheme('crimson-eclipse')"><span class="theme-dot" style="background:#f43f5e"></span>Crimson Eclipse</button>
+      <button type="button" class="theme-chip" data-t="sunset-aurora" onclick="setTheme('sunset-aurora')"><span class="theme-dot" style="background:#f97316"></span>Sunset Aurora</button>
+      <button type="button" class="theme-chip" data-t="arctic-frost" onclick="setTheme('arctic-frost')"><span class="theme-dot" style="background:#0284c7"></span>Arctic Frost</button>
+      <button type="button" class="theme-chip" data-t="titanium-mono" onclick="setTheme('titanium-mono')"><span class="theme-dot" style="background:#e4e4e7"></span>Titanium Mono</button>
+      <button type="button" class="theme-chip" data-t="cyberpunk-neon" onclick="setTheme('cyberpunk-neon')"><span class="theme-dot" style="background:#eab308"></span>Cyberpunk Neon</button>
+      <button type="button" class="theme-chip" data-t="midnight-indigo" onclick="setTheme('midnight-indigo')"><span class="theme-dot" style="background:#6366f1"></span>Midnight Indigo</button>
+      <button type="button" class="theme-chip" data-t="rose-quartz" onclick="setTheme('rose-quartz')"><span class="theme-dot" style="background:#f472b6"></span>Rose Quartz</button>
+      <button type="button" class="theme-chip" data-t="matcha-sage" onclick="setTheme('matcha-sage')"><span class="theme-dot" style="background:#84cc16"></span>Matcha Sage</button>
+    </nav>
+
+    {% if announce %}
+    <div class="glass" style="padding:14px 18px;border-color:var(--accent);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="font-size:0.88rem">{{ announce | replace('\n', '<br>' | safe) }}</div>
+      {% if announce_url %}<a href="{{ announce_url }}" target="_blank" rel="noreferrer" class="btn-ghost" data-i18n="moreInfo">اطلاعات بیشتر</a>{% endif %}
+    </div>
+    {% endif %}
+
+    <section class="glass hero-card">
+      <div class="user-head">
+        <div class="user-identity">
+          <div class="avatar">{{ user.username[:1] | upper }}</div>
+          <div>
+            <div class="username" dir="ltr">{{ user.username }}</div>
+            <div class="brand-sub" data-i18n="accountLabel">اطلاعات حساب اشتراک</div>
+          </div>
+        </div>
+        <span class="status-badge" id="status-badge">—</span>
+      </div>
+
+      <div class="overview-split">
+        <div class="gauge-wrap">
+          <svg class="gauge-ring" viewBox="0 0 120 120">
+            <circle class="gauge-track" cx="60" cy="60" r="52"/>
+            <circle class="gauge-fill" id="gauge-fill" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="gauge-center" dir="ltr"><span id="percent-text">0%</span></div>
+        </div>
+
+        <div class="usage-col">
+          <div class="usage-labels">
+            <span><span data-i18n="usedLabel">مصرف‌شده:</span> <strong id="used-vol" dir="ltr">—</strong></span>
+            <span><span data-i18n="totalLabel">حجم کل:</span> <strong id="total-vol" dir="ltr">—</strong></span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <div class="stat-label" data-i18n="remainingTraffic">حجم باقی‌مانده</div>
+              <div class="stat-value" id="rem-vol" dir="ltr">—</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label" data-i18n="remainingDays">روزهای باقی‌مانده</div>
+              <div class="stat-value" id="rem-days">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-links-grid">
+        <button type="button" class="btn-primary" onclick="copyAction(SUB_DATA.links.subscription, 'linkCopied')" data-i18n="copySub">کپی لینک اشتراک</button>
+        <button type="button" class="btn-ghost" onclick="copyAction(SUB_DATA.links.mihomo, 'linkCopied')" data-i18n="copyMihomo">کپی لینک Clash / Mihomo</button>
+        <button type="button" class="btn-ghost" onclick="copyAction(SUB_DATA.links.json, 'linkCopied')" data-i18n="copyJson">کپی لینک Xray JSON</button>
+      </div>
+    </section>
+
+    <!-- Per-Admin Social Links -->
+    <section class="glass socials-bar" id="socials-section" hidden></section>
+
+    <!-- Configs -->
+    <section class="glass section" id="configs-section" hidden>
+      <div class="section-head">
+        <h2 class="section-title" data-i18n="configsTitle">کانفیگ‌های اتصال</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-primary" onclick="copyAllConfigs()" data-i18n="copyAll">کپی همه کانفیگ‌ها</button>
+          <button type="button" class="btn-ghost" onclick="copyBase64Configs()">Base64</button>
+        </div>
+      </div>
+      <div class="links-list" id="links-container"></div>
+    </section>
+
+    <!-- Recommended Apps (Panel Apps + Per-Admin Custom Apps) -->
+    <section class="glass section" id="apps-section" hidden>
+      <div class="section-head"><h2 class="section-title" data-i18n="appsTitle">اپلیکیشن‌های پیشنهادی</h2></div>
+      <div class="apps-grid" id="apps-grid"></div>
+    </section>
+
+    <footer style="text-align:center;font-size:0.78rem;color:var(--muted)" id="footer-text">Powered by PasarGuard</footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="qr-modal" onclick="closeQrModal()">
+    <div class="glass modal-box" onclick="event.stopPropagation()">
+      <h3 style="font-size:1rem;font-weight:800" data-i18n="qrTitle">اسکن کد QR</h3>
+      <div id="qr-container"></div>
+      <button type="button" class="btn-primary" onclick="closeQrModal()" style="width:100%" data-i18n="close">بستن</button>
+    </div>
+  </div>
+
+  <dialog id="copy-dialog">
+    <h3 style="font-size:0.95rem;font-weight:800" data-i18n="manualCopy">کپی دستی</h3>
+    <textarea id="copy-value" dir="ltr" rows="3" readonly></textarea>
+    <form method="dialog"><button type="submit" class="btn-primary" style="width:100%" data-i18n="close">بستن</button></form>
+  </dialog>
+
+  <button type="button" id="sub-studio-btn" onclick="toggleStudio()">⚙ Customize</button>
+  <aside id="sub-studio-drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong style="font-size:14px">Per-Admin Theme Studio</strong>
+      <button type="button" class="st-btn" onclick="toggleStudio()">×</button>
+    </div>
+    <div class="st-field"><label>نام برند (Brand Name)</label><input type="text" class="st-input" id="st-brand" oninput="updateCfg('brandName', this.value)" /></div>
+    <div class="st-field"><label>زیرعنوان (Subtitle)</label><input type="text" class="st-input" id="st-sub" oninput="updateCfg('subtitle', this.value)" /></div>
+    <div class="st-field"><label>آدرس لوگو (Logo URL)</label><input type="text" class="st-input" id="st-logo" placeholder="https://..." oninput="updateCfg('logoUrl', this.value)" /></div>
+    <div class="st-field"><label>لینک پشتیبانی (Support URL)</label><input type="text" class="st-input" id="st-support" placeholder="https://t.me/..." oninput="updateCfg('supportUrl', this.value)" /></div>
+    <div class="st-field">
+      <label>لینک‌های سوشال (JSON یا هر خط: عنوان|لینک)</label>
+      <textarea class="st-input" id="st-socials" rows="3" placeholder="تلگرام|https://t.me/channel&#10;اینستاگرام|https://instagram.com/page" oninput="updateSocialsText(this.value)"></textarea>
+    </div>
+    <div class="st-field">
+      <label>اپ پیشنهادی اختصاصی (JSON)</label>
+      <textarea class="st-input" id="st-apps" rows="3" placeholder='[{"name":"v2rayNG","platform":"Android","url":"https://...","importUrl":"v2rayng://install-config?url={SUB}"}]' oninput="updateAppsText(this.value)"></textarea>
+    </div>
+    <div class="st-grid">
+      <div class="st-field"><label>رنگ اصلی</label><input type="color" id="st-c1" style="width:100%;height:34px" oninput="updateCfg('customAccent', this.value)" /></div>
+      <div class="st-field"><label>رنگ دوم</label><input type="color" id="st-c2" style="width:100%;height:34px" oninput="updateCfg('customAccent2', this.value)" /></div>
+    </div>
+    <div class="st-field"><label>گردی گوشه‌ها (px): <span id="st-rad-v">18</span></label><input type="range" min="0" max="28" id="st-rad" oninput="updateCfg('radiusPx', Number(this.value))" /></div>
+    <div class="st-field"><label>محوشدگی شیشه‌ای (px): <span id="st-blur-v">20</span></label><input type="range" min="0" max="32" id="st-blur" oninput="updateCfg('blurPx', Number(this.value))" /></div>
+    <button type="button" class="st-btn" style="background:var(--accent);color:#03101a;border:none" onclick="copyAdminVars()">کپی Custom Variables ادمین</button>
+    <button type="button" class="st-btn" onclick="copyConfigBlock()">کپی پروفایل JSON ادمین</button>
+    <button type="button" class="st-btn" onclick="resetCfg()">بازنشانی به پیش‌فرض</button>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    // =========================================================================
+    // ۱. تنظیمات پیش‌فرض عمومی
+    // =========================================================================
+    window.PG_SUB_DEFAULT_CONFIG = {
+      theme: 'bridge-cyan',
+      brandName: 'Your VPN',
+      subtitle: 'سرویس پرسرعت و رمزنگاری‌شده',
+      logoUrl: '',
+      supportUrl: '',
+      socials: [],
+      customApps: [],
+      replacePanelApps: false,
+      customAccent: '',
+      customAccent2: '',
+      radiusPx: 18,
+      blurPx: 20,
+      showThemeSwitcher: true,
+      showCustomizerButton: true
+    };
+
+    // =========================================================================
+    // ۲. پروفایل اختصاصی هر ادمین (Owner می‌تواند برای هر ادمین جداگانه تعریف کند)
+    //    همچنین اگر در پنل PasarGuard متغیرهای THEME_* را برای ادمین ست کنید،
+    //    به‌صورت خودکار خوانده و اعمال می‌شوند!
+    // =========================================================================
+    window.PG_ADMIN_PROFILES = {
+      // مثال:
+      // 'ali': {
+      //   theme: 'nebula-violet',
+      //   brandName: 'AliNet VPN',
+      //   subtitle: 'سرورهای اختصاصی آلمان و فنلاند',
+      //   logoUrl: 'https://example.com/ali-logo.png',
+      //   supportUrl: 'https://t.me/alinet_support',
+      //   socials: [
+      //     { label: 'کانال تلگرام', url: 'https://t.me/alinet_ch' },
+      //     { label: 'اینستاگرام', url: 'https://instagram.com/alinet' }
+      //   ],
+      //   customApps: [
+      //     { name: 'v2rayNG', platform: 'Android', url: 'https://github.com/2dust/v2rayNG/releases', importUrl: 'v2rayng://install-config?url={SUB}' }
+      //   ]
+      // }
+    };
+
+    const subUrlObj = new URL(window.location.href);
+    subUrlObj.hash = '';
+    subUrlObj.search = '';
+    const subBase = subUrlObj.href.replace(/\/$/, '');
+
+    {% set adm = user.admin if user is defined and user.admin is defined and user.admin else None %}
+    const ADMIN_CONTEXT = {
+      username: {{ (adm.username if adm else '') | tojson }},
+      profileTitle: {{ (adm.profile_title if adm and adm.profile_title else '') | tojson }},
+      supportUrl: {{ (adm.support_url if adm and adm.support_url else '') | tojson }},
+      customVars: {
+        {% if adm and adm.custom_variables %}
+          {% for cv in adm.custom_variables %}
+            {{ cv.key | tojson }}: {{ cv.value | tojson }}{{ ',' if not loop.last else '' }}
+          {% endfor %}
+        {% endif %}
+      }
+    };
+
+    const PANEL_APPS = [
+      {% if apps %}
+        {% for app in apps %}
+          {
+            name: {{ app.name | tojson }},
+            iconUrl: {{ (app.icon_url or '') | tojson }},
+            importUrl: {{ (app.import_url or '') | tojson }},
+            platform: {{ (app.platform.value if app.platform is defined and app.platform.value is defined else (app.platform or '')) | tojson }},
+            descFa: {{ (app.description.get('fa') if app.description else '') | tojson }},
+            descEn: {{ (app.description.get('en') if app.description else '') | tojson }},
+            downloads: [
+              {% if app.download_links %}
+                {% for dl in app.download_links %}
+                  { name: {{ dl.name | tojson }}, url: {{ dl.url | tojson }} }{{ ',' if not loop.last else '' }}
+                {% endfor %}
+              {% endif %}
+            ]
+          }{{ ',' if not loop.last else '' }}
+        {% endfor %}
+      {% endif %}
+    ];
+
+    const statusCode = {{ (user.status.value if user.status is defined and user.status.value is defined else user.status) | tojson }};
+    function calcDaysLeft(ts) {
+      return ts > 0 ? Math.max(0, Math.ceil((ts * 1000 - Date.now()) / 86400000)) : null;
+    }
+
+    const SUB_DATA = {
+      username: {{ user.username | tojson }},
+      status: statusCode,
+      usedBytes: {{ user.used_traffic | default(0, true) | int }},
+      totalBytes: {{ user.data_limit | default(0, true) | int }},
+      remainingDays: statusCode === 'on_hold'
+        ? ({{ ((user.on_hold_expire_duration or 0) / 86400) | round(0, "ceil") | int }} || null)
+        : calcDaysLeft({{ user.expire.timestamp() | int if user.expire else 0 }}),
+      links: {
+        subscription: subUrlObj.href,
+        mihomo: subBase + '/clash_meta',
+        json: subBase + '/xray'
+      },
+      configs: {{ (links or []) | tojson }}
+    };
+
+    function parseJsonSafe(raw, fallback) {
+      if (!raw) return fallback;
+      try { return JSON.parse(raw); } catch (_) { return fallback; }
+    }
+
+    function parseSocialsInput(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw;
+      const trimmed = String(raw).trim();
+      if (trimmed.startsWith('[')) return parseJsonSafe(trimmed, []);
+      return trimmed.split(/\r?\n/).map(line => {
+        const parts = line.split('|');
+        if (parts.length >= 2) return { label: parts[0].trim(), url: parts.slice(1).join('|').trim() };
+        return null;
+      }).filter(Boolean);
+    }
+
+    function buildAdminResolvedConfig() {
+      const cv = ADMIN_CONTEXT.customVars || {};
+      const fileProfile = (ADMIN_CONTEXT.username && window.PG_ADMIN_PROFILES[ADMIN_CONTEXT.username]) || {};
+      const cvConfig = {};
+      if (cv.THEME_PRESET) cvConfig.theme = cv.THEME_PRESET;
+      if (cv.THEME_BRAND) cvConfig.brandName = cv.THEME_BRAND;
+      else if (ADMIN_CONTEXT.profileTitle) cvConfig.brandName = ADMIN_CONTEXT.profileTitle;
+      if (cv.THEME_SUBTITLE) cvConfig.subtitle = cv.THEME_SUBTITLE;
+      if (cv.THEME_LOGO) cvConfig.logoUrl = cv.THEME_LOGO;
+      if (cv.THEME_ACCENT) cvConfig.customAccent = cv.THEME_ACCENT;
+      if (cv.THEME_ACCENT2) cvConfig.customAccent2 = cv.THEME_ACCENT2;
+      if (ADMIN_CONTEXT.supportUrl) cvConfig.supportUrl = ADMIN_CONTEXT.supportUrl;
+      if (cv.THEME_SUPPORT) cvConfig.supportUrl = cv.THEME_SUPPORT;
+      if (cv.THEME_SOCIALS) cvConfig.socials = parseSocialsInput(cv.THEME_SOCIALS);
+      if (cv.THEME_APPS) cvConfig.customApps = parseJsonSafe(cv.THEME_APPS, []);
+      if (cv.THEME_REPLACE_APPS === 'true') cvConfig.replacePanelApps = true;
+
+      return {
+        ...window.PG_SUB_DEFAULT_CONFIG,
+        ...fileProfile,
+        ...cvConfig
+      };
+    }
+
+    const THEME_TOKENS = {
+      'bridge-cyan':     { bg:'#060b16', bg2:'#030711', card:'rgba(11,19,36,0.78)', border:'rgba(56,189,248,0.22)', text:'#f1f5f9', muted:'#94a3b8', accent:'#06b6d4', accent2:'#3b82f6', glowA:'rgba(6,182,212,0.24)', glowB:'rgba(59,130,246,0.18)' },
+      'pasarguard-royal':{ bg:'#0b0a08', bg2:'#050403', card:'rgba(20,18,14,0.82)', border:'rgba(245,158,11,0.24)', text:'#fafaf9', muted:'#a8a29e', accent:'#f59e0b', accent2:'#fbbf24', glowA:'rgba(245,158,11,0.20)', glowB:'rgba(217,119,6,0.14)' },
+      'nebula-violet':   { bg:'#090614', bg2:'#04020a', card:'rgba(18,13,36,0.80)', border:'rgba(139,92,246,0.25)', text:'#f8fafc', muted:'#a59ec2', accent:'#8b5cf6', accent2:'#ec4899', glowA:'rgba(139,92,246,0.24)', glowB:'rgba(236,72,153,0.16)' },
+      'emerald-matrix':  { bg:'#040c09', bg2:'#020705', card:'rgba(9,23,18,0.82)', border:'rgba(16,185,129,0.24)', text:'#ecfdf5', muted:'#86a99c', accent:'#10b981', accent2:'#14b8a6', glowA:'rgba(16,185,129,0.22)', glowB:'rgba(20,184,166,0.16)' },
+      'crimson-eclipse': { bg:'#0d0608', bg2:'#070304', card:'rgba(24,12,16,0.82)', border:'rgba(244,63,94,0.25)', text:'#fff1f2', muted:'#b3959c', accent:'#f43f5e', accent2:'#fb7185', glowA:'rgba(244,63,94,0.22)', glowB:'rgba(225,29,72,0.15)' },
+      'sunset-aurora':   { bg:'#0d0712', bg2:'#060309', card:'rgba(24,14,33,0.80)', border:'rgba(249,115,22,0.24)', text:'#fdf8f6', muted:'#b4a1be', accent:'#f97316', accent2:'#ec4899', glowA:'rgba(249,115,22,0.22)', glowB:'rgba(236,72,153,0.18)' },
+      'arctic-frost':    { bg:'#f1f5f9', bg2:'#e2e8f0', card:'rgba(255,255,255,0.86)', border:'rgba(2,132,199,0.22)', text:'#0f172a', muted:'#64748b', accent:'#0284c7', accent2:'#06b6d4', glowA:'rgba(2,132,199,0.14)', glowB:'rgba(6,182,212,0.12)' },
+      'titanium-mono':   { bg:'#09090b', bg2:'#040406', card:'rgba(18,18,21,0.84)', border:'rgba(228,228,231,0.18)', text:'#fafafa', muted:'#a1a1aa', accent:'#e4e4e7', accent2:'#71717a', glowA:'rgba(228,228,231,0.12)', glowB:'rgba(113,113,122,0.10)' },
+      'cyberpunk-neon':  { bg:'#09090d', bg2:'#040407', card:'rgba(18,18,26,0.84)', border:'rgba(234,179,8,0.24)', text:'#fefce8', muted:'#a1a1b5', accent:'#eab308', accent2:'#ec4899', glowA:'rgba(234,179,8,0.22)', glowB:'rgba(236,72,153,0.16)' },
+      'midnight-indigo': { bg:'#050816', bg2:'#03050f', card:'rgba(11,16,38,0.80)', border:'rgba(99,102,241,0.25)', text:'#eef2ff', muted:'#94a3b8', accent:'#6366f1', accent2:'#38bdf8', glowA:'rgba(99,102,241,0.24)', glowB:'rgba(56,189,248,0.16)' },
+      'rose-quartz':     { bg:'#10080d', bg2:'#080407', card:'rgba(26,15,22,0.82)', border:'rgba(244,114,182,0.25)', text:'#fdf2f8', muted:'#bca1b0', accent:'#f472b6', accent2:'#fb923c', glowA:'rgba(244,114,182,0.22)', glowB:'rgba(251,146,60,0.16)' },
+      'matcha-sage':     { bg:'#070b06', bg2:'#040603', card:'rgba(14,21,12,0.84)', border:'rgba(132,204,22,0.22)', text:'#f7fee7', muted:'#96a88e', accent:'#84cc16', accent2:'#22c55e', glowA:'rgba(132,204,22,0.20)', glowB:'rgba(34,197,94,0.15)' }
+    };
+
+    const I18N = {
+      fa: {
+        dir:'rtl', support:'پشتیبانی', subQr:'QR اشتراک', moreInfo:'اطلاعات بیشتر',
+        accountLabel:'اطلاعات حساب اشتراک', usedLabel:'مصرف‌شده:', totalLabel:'حجم کل:',
+        remainingTraffic:'حجم باقی‌مانده', remainingDays:'روزهای باقی‌مانده', unlimited:'نامحدود', daysUnit:'روز',
+        copySub:'کپی لینک اشتراک', copyMihomo:'کپی لینک Clash / Mihomo', copyJson:'کپی لینک Xray JSON',
+        configsTitle:'کانفیگ‌های اتصال', copyAll:'کپی همه کانفیگ‌ها', copy:'کپی',
+        appsTitle:'اپلیکیشن‌های پیشنهادی', importApp:'افزودن خودکار', downloadApp:'دانلود',
+        qrTitle:'اسکن کد QR', close:'بستن', manualCopy:'کپی دستی', linkCopied:'لینک کپی شد!', configCopied:'کانفیگ کپی شد!',
+        active:'فعال', limited:'اتمام حجم', on_hold:'در انتظار اتصال', expired:'منقضی', disabled:'غیرفعال'
+      },
+      en: {
+        dir:'ltr', support:'Support', subQr:'Sub QR', moreInfo:'More Info',
+        accountLabel:'Subscription Account', usedLabel:'Used:', totalLabel:'Total:',
+        remainingTraffic:'Remaining Data', remainingDays:'Days Remaining', unlimited:'Unlimited', daysUnit:'days',
+        copySub:'Copy Subscription Link', copyMihomo:'Copy Clash / Mihomo', copyJson:'Copy Xray JSON',
+        configsTitle:'Connection Configs', copyAll:'Copy All Configs', copy:'Copy',
+        appsTitle:'Recommended Apps', importApp:'Quick Import', downloadApp:'Download',
+        qrTitle:'Scan QR Code', close:'Close', manualCopy:'Manual Copy', linkCopied:'Link copied!', configCopied:'Config copied!',
+        active:'Active', limited:'Limited', on_hold:'On Hold', expired:'Expired', disabled:'Disabled'
+      },
+      ru: {
+        dir:'ltr', support:'Поддержка', subQr:'QR подписки', moreInfo:'Подробнее',
+        accountLabel:'Аккаунт подписки', usedLabel:'Использовано:', totalLabel:'Всего:',
+        remainingTraffic:'Остаток трафика', remainingDays:'Осталось дней', unlimited:'Безлимит', daysUnit:'дн.',
+        copySub:'Копировать подписку', copyMihomo:'Ссылка Clash / Mihomo', copyJson:'Ссылка Xray JSON',
+        configsTitle:'Конфигурации', copyAll:'Копировать все', copy:'Копировать',
+        appsTitle:'Приложения', importApp:'Импорт', downloadApp:'Скачать',
+        qrTitle:'QR-код', close:'Закрыть', manualCopy:'Копировать вручную', linkCopied:'Ссылка скопирована!', configCopied:'Конфиг скопирован!',
+        active:'Активна', limited:'Лимит', on_hold:'Ожидание', expired:'Истекла', disabled:'Отключена'
+      },
+      zh: {
+        dir:'ltr', support:'联系客服', subQr:'订阅二维码', moreInfo:'更多信息',
+        accountLabel:'订阅账户信息', usedLabel:'已用:', totalLabel:'总计:',
+        remainingTraffic:'剩余流量', remainingDays:'剩余天数', unlimited:'无限制', daysUnit:'天',
+        copySub:'复制订阅链接', copyMihomo:'复制 Clash / Mihomo', copyJson:'复制 Xray JSON',
+        configsTitle:'节点配置', copyAll:'复制全部', copy:'复制',
+        appsTitle:'推荐应用', importApp:'一键导入', downloadApp:'下载',
+        qrTitle:'扫描二维码', close:'关闭', manualCopy:'手动复制', linkCopied:'链接已复制！', configCopied:'配置已复制！',
+        active:'有效', limited:'已达上限', on_hold:'待激活', expired:'已过期', disabled:'已禁用'
+      }
+    };
+
+    const STORAGE_KEY = 'pg_custom_sub_cfg_v2_' + (ADMIN_CONTEXT.username || 'default');
+    const BASE_RESOLVED = buildAdminResolvedConfig();
+    let cfg = (() => {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        return s ? { ...BASE_RESOLVED, ...JSON.parse(s) } : { ...BASE_RESOLVED };
+      } catch (_) {
+        return { ...BASE_RESOLVED };
+      }
+    })();
+
+    let currentLang = localStorage.getItem('pg_custom_sub_lang') || 'fa';
+    if (!I18N[currentLang]) currentLang = 'fa';
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const idx = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+      return (bytes / Math.pow(1024, idx)).toFixed(idx >= 2 ? 2 : 0) + ' ' + units[idx];
+    }
+
+    function renderSocials() {
+      const bar = document.getElementById('socials-section');
+      const items = Array.isArray(cfg.socials) ? cfg.socials : [];
+      if (!items.length) { bar.hidden = true; return; }
+      bar.hidden = false;
+      bar.innerHTML = '';
+      items.forEach(s => {
+        if (!s || !s.url) return;
+        const a = document.createElement('a');
+        a.className = 'social-pill';
+        a.href = s.url;
+        a.target = '_blank';
+        a.rel = 'noreferrer';
+        a.textContent = s.label || s.url;
+        bar.appendChild(a);
+      });
+    }
+
+    function renderApps() {
+      const sec = document.getElementById('apps-section');
+      const grid = document.getElementById('apps-grid');
+      const custom = Array.isArray(cfg.customApps) ? cfg.customApps : [];
+      const list = cfg.replacePanelApps ? custom : [...custom, ...PANEL_APPS];
+      if (!list.length) { sec.hidden = true; return; }
+      sec.hidden = false;
+      grid.innerHTML = '';
+      const d = I18N[currentLang];
+      list.forEach(app => {
+        const card = document.createElement('div');
+        card.className = 'app-card';
+        const imp = (app.importUrl || '').replace(/\{SUB\}/g, encodeURIComponent(SUB_DATA.links.subscription));
+        const desc = currentLang === 'fa' ? (app.descFa || app.descEn || app.description || '') : (app.descEn || app.descFa || app.description || '');
+        const dls = Array.isArray(app.downloads) ? app.downloads : (app.url ? [{ name: d.downloadApp, url: app.url }] : []);
+        card.innerHTML = `
+          <div>
+            <div class="app-top">
+              ${app.iconUrl ? `<img src="${app.iconUrl}" alt="" class="app-icon" />` : ''}
+              <div>
+                <div class="app-name"></div>
+                ${app.platform ? `<div class="app-plat">${app.platform}</div>` : ''}
+              </div>
+            </div>
+            ${desc ? `<p class="app-desc" style="margin-top:8px"></p>` : ''}
+          </div>
+          <div class="app-btns">
+            ${imp ? `<a href="${imp}" target="_blank" rel="noreferrer" class="btn-primary" style="padding:6px 12px;font-size:0.75rem">${d.importApp}</a>` : ''}
+          </div>`;
+        card.querySelector('.app-name').textContent = app.name || 'VPN App';
+        const descEl = card.querySelector('.app-desc');
+        if (descEl) descEl.textContent = desc;
+        const btns = card.querySelector('.app-btns');
+        dls.forEach(dl => {
+          if (!dl.url) return;
+          const a = document.createElement('a');
+          a.href = dl.url; a.target = '_blank'; a.rel = 'noreferrer';
+          a.className = 'btn-ghost'; a.style.cssText = 'padding:6px 10px;font-size:0.73rem';
+          a.textContent = dl.name || d.downloadApp;
+          btns.appendChild(a);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function applyAll() {
+      const t = THEME_TOKENS[cfg.theme] || THEME_TOKENS['bridge-cyan'];
+      const r = document.documentElement;
+      r.setAttribute('data-theme', cfg.theme);
+      r.style.setProperty('--bg', t.bg); r.style.setProperty('--bg-2', t.bg2);
+      r.style.setProperty('--card', t.card); r.style.setProperty('--border', t.border);
+      r.style.setProperty('--text', t.text); r.style.setProperty('--muted', t.muted);
+      r.style.setProperty('--accent', cfg.customAccent || t.accent);
+      r.style.setProperty('--accent-2', cfg.customAccent2 || t.accent2);
+      r.style.setProperty('--glow-a', t.glowA); r.style.setProperty('--glow-b', t.glowB);
+      r.style.setProperty('--radius', cfg.radiusPx + 'px');
+      r.style.setProperty('--blur', cfg.blurPx + 'px');
+
+      document.getElementById('brand-name-el').textContent = cfg.brandName;
+      document.getElementById('brand-sub-el').textContent = cfg.subtitle;
+      document.getElementById('footer-text').textContent = 'Powered by ' + cfg.brandName + ' × PasarGuard';
+
+      const logoWrap = document.getElementById('brand-logo-wrap');
+      if (cfg.logoUrl) logoWrap.innerHTML = `<img src="${cfg.logoUrl}" alt="Logo" />`;
+      else logoWrap.textContent = (cfg.brandName || 'P').slice(0, 1).toUpperCase();
+
+      const supBtn = document.getElementById('support-link-btn');
+      if (cfg.supportUrl) { supBtn.href = cfg.supportUrl; supBtn.style.display = 'inline-flex'; }
+      else supBtn.style.display = 'none';
+
+      document.getElementById('theme-strip').style.display = cfg.showThemeSwitcher ? 'flex' : 'none';
+      const showStudio = cfg.showCustomizerButton || new URLSearchParams(location.search).get('customize') === '1';
+      document.getElementById('sub-studio-btn').style.display = showStudio ? 'inline-flex' : 'none';
+
+      document.querySelectorAll('.theme-chip').forEach(c => c.classList.toggle('active', c.dataset.t === cfg.theme));
+
+      document.getElementById('st-brand').value = cfg.brandName;
+      document.getElementById('st-sub').value = cfg.subtitle;
+      document.getElementById('st-logo').value = cfg.logoUrl;
+      document.getElementById('st-support').value = cfg.supportUrl;
+      document.getElementById('st-socials').value = (cfg.socials || []).map(s => `${s.label}|${s.url}`).join('\n');
+      document.getElementById('st-apps').value = (cfg.customApps && cfg.customApps.length) ? JSON.stringify(cfg.customApps) : '';
+      document.getElementById('st-c1').value = cfg.customAccent || t.accent;
+      document.getElementById('st-c2').value = cfg.customAccent2 || t.accent2;
+      document.getElementById('st-rad').value = cfg.radiusPx;
+      document.getElementById('st-rad-v').textContent = cfg.radiusPx;
+      document.getElementById('st-blur').value = cfg.blurPx;
+      document.getElementById('st-blur-v').textContent = cfg.blurPx;
+
+      renderSocials();
+      renderApps();
+    }
+
+    function setTheme(id) {
+      cfg.theme = id; cfg.customAccent = ''; cfg.customAccent2 = '';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      applyAll();
+    }
+    function updateCfg(k, v) { cfg[k] = v; localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); applyAll(); }
+    function updateSocialsText(val) { updateCfg('socials', parseSocialsInput(val)); }
+    function updateAppsText(val) { updateCfg('customApps', parseJsonSafe(val, [])); }
+    function resetCfg() { cfg = { ...BASE_RESOLVED }; localStorage.removeItem(STORAGE_KEY); applyAll(); }
+    function toggleStudio() { document.getElementById('sub-studio-drawer').classList.toggle('open'); }
+
+    async function copyConfigBlock() {
+      const txt = JSON.stringify(cfg, null, 2);
+      try { await navigator.clipboard.writeText(txt); } catch (_) {}
+      alert('پروفایل JSON کپی شد:\n\n' + txt);
+    }
+
+    async function copyAdminVars() {
+      const lines = [
+        `THEME_PRESET = ${cfg.theme}`,
+        `THEME_BRAND = ${cfg.brandName}`,
+        `THEME_SUBTITLE = ${cfg.subtitle}`,
+        cfg.logoUrl ? `THEME_LOGO = ${cfg.logoUrl}` : null,
+        cfg.supportUrl ? `THEME_SUPPORT = ${cfg.supportUrl}` : null,
+        cfg.customAccent ? `THEME_ACCENT = ${cfg.customAccent}` : null,
+        cfg.customAccent2 ? `THEME_ACCENT2 = ${cfg.customAccent2}` : null,
+        (cfg.socials && cfg.socials.length) ? `THEME_SOCIALS = ${JSON.stringify(cfg.socials)}` : null,
+        (cfg.customApps && cfg.customApps.length) ? `THEME_APPS = ${JSON.stringify(cfg.customApps)}` : null
+      ].filter(Boolean).join('\n');
+      try { await navigator.clipboard.writeText(lines); } catch (_) {}
+      alert('متغیرهای اختصاصی ادمین (Custom Variables) کپی شدند:\n\n' + lines);
+    }
+
+    function renderStats() {
+      const d = I18N[currentLang];
+      const badge = document.getElementById('status-badge');
+      badge.className = 'status-badge status-' + SUB_DATA.status;
+      badge.textContent = d[SUB_DATA.status] || SUB_DATA.status;
+
+      const unlimited = !SUB_DATA.totalBytes || SUB_DATA.totalBytes <= 0;
+      const pct = unlimited ? 0 : Math.min(100, Math.round((SUB_DATA.usedBytes / SUB_DATA.totalBytes) * 100));
+      document.getElementById('used-vol').textContent = formatBytes(SUB_DATA.usedBytes);
+      document.getElementById('total-vol').textContent = unlimited ? d.unlimited : formatBytes(SUB_DATA.totalBytes);
+      document.getElementById('rem-vol').textContent = unlimited ? d.unlimited : formatBytes(Math.max(0, SUB_DATA.totalBytes - SUB_DATA.usedBytes));
+      document.getElementById('rem-days').textContent = SUB_DATA.remainingDays == null ? d.unlimited : `${SUB_DATA.remainingDays} ${d.daysUnit}`;
+      document.getElementById('percent-text').textContent = unlimited ? '∞' : pct + '%';
+      document.getElementById('progress-fill').style.width = (unlimited ? 100 : pct) + '%';
+      document.getElementById('gauge-fill').setAttribute('stroke-dasharray', `${unlimited ? 100 : pct} 100`);
+    }
+
+    function applyLang(lang) {
+      currentLang = I18N[lang] ? lang : 'fa';
+      localStorage.setItem('pg_custom_sub_lang', currentLang);
+      const d = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = d.dir;
+      document.getElementById('language-select').value = currentLang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (d[k]) el.textContent = d[k];
+      });
+      renderStats();
+      renderApps();
+    }
+
+    function renderConfigs() {
+      const container = document.getElementById('links-container');
+      const sec = document.getElementById('configs-section');
+      const valid = SUB_DATA.configs.filter(Boolean);
+      if (!valid.length || (SUB_DATA.status !== 'active' && SUB_DATA.status !== 'on_hold')) {
+        sec.hidden = true; return;
+      }
+      sec.hidden = false;
+      container.innerHTML = '';
+      valid.forEach((raw, idx) => {
+        const proto = (raw.split('://')[0] || 'CFG').toUpperCase();
+        let label = 'Server #' + (idx + 1);
+        if (raw.startsWith('vmess://')) {
+          try { const p = JSON.parse(atob(raw.replace('vmess://', ''))); if (p.ps) label = p.ps; } catch (_) {}
+        } else if (raw.includes('#')) {
+          try { label = decodeURIComponent(raw.split('#').slice(1).join('#')); } catch (_) {}
+        }
+        const row = document.createElement('div');
+        row.className = 'link-row';
+        row.innerHTML = `
+          <div class="link-meta">
+            <span class="proto-badge">${proto}</span>
+            <span class="link-name"></span>
+          </div>
+          <div class="link-actions">
+            <button type="button" class="btn-ghost" data-i18n="copy">${I18N[currentLang].copy}</button>
+            <button type="button" class="btn-ghost">QR</button>
+          </div>`;
+        row.querySelector('.link-name').textContent = label;
+        const [copyBtn, qrBtn] = row.querySelectorAll('button');
+        copyBtn.onclick = () => copyAction(raw, 'configCopied');
+        qrBtn.onclick = () => openQrModal(raw);
+        container.appendChild(row);
+      });
+    }
+
+    let toastTimer;
+    function showToast(key) {
+      const el = document.getElementById('toast');
+      el.textContent = I18N[currentLang][key] || key;
+      el.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('visible'), 2000);
+    }
+
+    async function copyAction(val, msgKey) {
+      if (!val) return;
+      try { await navigator.clipboard.writeText(val); showToast(msgKey); }
+      catch (_) {
+        const dlg = document.getElementById('copy-dialog');
+        document.getElementById('copy-value').value = val;
+        if (!dlg.open) dlg.showModal();
+      }
+    }
+
+    function copyAllConfigs() { if (SUB_DATA.configs.length) copyAction(SUB_DATA.configs.join('\n'), 'configCopied'); }
+    function copyBase64Configs() { if (SUB_DATA.configs.length) copyAction(btoa(unescape(encodeURIComponent(SUB_DATA.configs.join('\n')))), 'configCopied'); }
+    function openQrModal(text) {
+      const c = document.getElementById('qr-container');
+      c.innerHTML = '';
+      if (window.QRCode) new QRCode(c, { text, width: 220, height: 220 });
+      else c.textContent = text;
+      document.getElementById('qr-modal').classList.add('open');
+    }
+    function closeQrModal() { document.getElementById('qr-modal').classList.remove('open'); }
+
+    document.getElementById('language-select').addEventListener('change', e => applyLang(e.target.value));
+    applyAll();
+    renderConfigs();
+    applyLang(currentLang);
+  </script>
+</body>
+</html>

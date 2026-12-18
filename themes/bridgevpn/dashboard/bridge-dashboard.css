@@ -1,0 +1,292 @@
+/* ==========================================================================
+   BridgeVPN Official Admin Dashboard Theme for PasarGuard (/dashboard)
+   Compatible with PasarGuard v1 / v2 / v3+ React + Tailwind + Radix UI
+   ========================================================================== */
+
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+
+:root {
+  --pgb-blur: 18px;
+  --pgb-card-opacity: 0.76;
+  --pgb-sidebar-opacity: 0.82;
+  --pgb-glow-a: rgba(6, 182, 212, 0.20);
+  --pgb-glow-b: rgba(59, 130, 246, 0.16);
+  --pgb-accent-hex: #06b6d4;
+  --pgb-accent2-hex: #3b82f6;
+  --pgb-border-glow: rgba(6, 182, 212, 0.28);
+  --pgb-font-fa: 'Inter', 'Vazirmatn', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+html[data-pg-bridge='active'] body {
+  font-family: var(--pgb-font-fa) !important;
+  background-color: hsl(var(--background)) !important;
+  background-image:
+    radial-gradient(ellipse 65% 50% at 12% -8%, var(--pgb-glow-a), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 90% 105%, var(--pgb-glow-b), transparent 70%),
+    linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background-custom, var(--background))) 100%) !important;
+  background-attachment: fixed;
+}
+
+/* Subtle futuristic grid overlay */
+html[data-pg-bridge='active'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, hsl(var(--border) / 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--border) / 0.14) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(circle at 50% 25%, rgba(0, 0, 0, 0.55), transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at 50% 25%, rgba(0, 0, 0, 0.55), transparent 80%);
+}
+
+html[data-pg-bridge='active'] #root {
+  position: relative;
+  z-index: 1;
+}
+
+/* Glassmorphic Sidebar */
+html[data-pg-bridge='active'] [data-sidebar='sidebar'] {
+  background: hsl(var(--sidebar-background) / var(--pgb-sidebar-opacity)) !important;
+  backdrop-filter: blur(calc(var(--pgb-blur) * 1.15)) saturate(145%);
+  -webkit-backdrop-filter: blur(calc(var(--pgb-blur) * 1.15)) saturate(145%);
+  border-color: hsl(var(--sidebar-border) / 0.75) !important;
+  box-shadow: 0 10px 38px -12px rgba(0, 0, 0, 0.42);
+}
+
+/* Active & Hover Sidebar Items */
+html[data-pg-bridge='active'] [data-sidebar='menu-button'][data-active='true'],
+html[data-pg-bridge='active'] [data-sidebar='menu-sub-button'][data-active='true'] {
+  background: linear-gradient(135deg, hsl(var(--primary) / 0.22), hsl(var(--secondary) / 0.10)) !important;
+  color: hsl(var(--primary)) !important;
+  border: 1px solid hsl(var(--primary) / 0.35);
+  box-shadow: 0 0 18px -4px var(--pgb-glow-a);
+  font-weight: 600;
+}
+
+html[data-pg-bridge='active'] [data-sidebar='menu-button']:hover {
+  background: hsl(var(--sidebar-accent) / 0.75) !important;
+  transform: translateX(1px);
+  transition: all 0.18s ease;
+}
+
+html[dir='rtl'][data-pg-bridge='active'] [data-sidebar='menu-button']:hover {
+  transform: translateX(-1px);
+}
+
+/* Glassmorphic Cards, Dialogs, Popovers & Tables */
+html[data-pg-bridge='active'] .bg-card,
+html[data-pg-bridge='active'] [data-slot='card'] {
+  background-color: hsl(var(--card) / var(--pgb-card-opacity)) !important;
+  backdrop-filter: blur(var(--pgb-blur)) saturate(135%);
+  -webkit-backdrop-filter: blur(var(--pgb-blur)) saturate(135%);
+  border-color: hsl(var(--border) / 0.75) !important;
+  box-shadow:
+    0 4px 24px -6px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05) !important;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+html[data-pg-bridge='active'] .bg-card:hover,
+html[data-pg-bridge='active'] [data-slot='card']:hover {
+  border-color: hsl(var(--primary) / 0.36) !important;
+}
+
+html[data-pg-bridge='active'] [data-radix-popper-content-wrapper] > div,
+html[data-pg-bridge='active'] [role='dialog'] {
+  background-color: hsl(var(--popover) / 0.90) !important;
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border-color: hsl(var(--border) / 0.85) !important;
+  box-shadow: 0 22px 55px -12px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Primary Buttons with subtle neon gradient */
+html[data-pg-bridge='active'] button.bg-primary,
+html[data-pg-bridge='active'] a.bg-primary {
+  background-image: linear-gradient(135deg, var(--pgb-accent-hex), var(--pgb-accent2-hex)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 20px -5px var(--pgb-glow-a);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+html[data-pg-bridge='active'] button.bg-primary:hover,
+html[data-pg-bridge='active'] a.bg-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 8px 25px -4px var(--pgb-glow-a);
+}
+
+/* Inputs */
+html[data-pg-bridge='active'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+html[data-pg-bridge='active'] textarea {
+  background-color: hsl(var(--input) / 0.68) !important;
+  border-color: hsl(var(--border) / 0.8) !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+html[data-pg-bridge='active'] input:focus,
+html[data-pg-bridge='active'] textarea:focus {
+  border-color: hsl(var(--primary) / 0.8) !important;
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.16) !important;
+}
+
+/* Login Page Glass Card Enhancement */
+html[data-pg-bridge='active'] .max-w-85 {
+  background: hsl(var(--card) / 0.78);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid hsl(var(--primary) / 0.26);
+  border-radius: calc(var(--radius, 0.85rem) + 0.35rem);
+  padding: 2.25rem 1.75rem;
+  box-shadow:
+    0 24px 60px -15px rgba(0, 0, 0, 0.55),
+    0 0 40px -12px var(--pgb-glow-a),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Brand Logo Glow */
+html[data-pg-bridge='active'] img[data-pgb-logo='true'] {
+  filter: drop-shadow(0 2px 10px var(--pgb-glow-a));
+  border-radius: 0.55rem;
+}
+
+/* Optional clean mode: hide upstream donation popup & topbar ad */
+html[data-pg-bridge-clean='true'] [data-topbar-ad],
+html[data-pg-bridge-clean='true'] .topbar-ad {
+  display: none !important;
+}
+
+/* BridgeVPN Quick Palette Pill (Bottom Corner) */
+#pgb-quick-dock {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 9998;
+  font-family: var(--pgb-font-fa);
+  direction: ltr;
+}
+
+html[dir='ltr'] #pgb-quick-dock {
+  left: auto;
+  right: 16px;
+}
+
+.pgb-dock-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: hsl(var(--card) / 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid hsl(var(--primary) / 0.42);
+  color: hsl(var(--foreground));
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 26px -6px rgba(0, 0, 0, 0.48), 0 0 16px -4px var(--pgb-glow-a);
+  transition: all 0.2s ease;
+}
+
+.pgb-dock-trigger:hover {
+  transform: translateY(-1px);
+  border-color: hsl(var(--primary));
+}
+
+.pgb-dock-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--pgb-accent-hex), var(--pgb-accent2-hex));
+  box-shadow: 0 0 8px var(--pgb-accent-hex);
+}
+
+.pgb-dock-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  width: 248px;
+  padding: 12px;
+  border-radius: 16px;
+  background: hsl(var(--popover) / 0.94);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid hsl(var(--border) / 0.9);
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.6);
+  display: none;
+}
+
+html[dir='ltr'] .pgb-dock-menu {
+  left: auto;
+  right: 0;
+}
+
+.pgb-dock-menu.open {
+  display: block;
+  animation: pgbFadeUp 0.18s ease-out;
+}
+
+.pgb-dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid hsl(var(--border) / 0.6);
+  font-size: 12px;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+
+.pgb-preset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.pgb-preset-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid hsl(var(--border) / 0.7);
+  background: hsl(var(--background) / 0.55);
+  color: hsl(var(--foreground));
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.pgb-preset-btn:hover {
+  border-color: hsl(var(--primary) / 0.6);
+}
+
+.pgb-preset-btn.active {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.14);
+  font-weight: 700;
+}
+
+.pgb-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+@keyframes pgbFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gateway — Secure Network</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <style>
+    :root {
+      --bg: #060b16;
+      --card: rgba(11, 19, 36, 0.78);
+      --accent: #06b6d4;
+      --accent2: #3b82f6;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(56, 189, 248, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(6, 182, 212, 0.20), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(59, 130, 246, 0.16), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .card {
+      max-width: 450px; width: 100%; background: var(--card);
+      backdrop-filter: blur(22px); border: 1px solid var(--border);
+      border-radius: 24px; padding: 34px 26px; text-align: center;
+      box-shadow: 0 25px 60px -15px rgba(0,0,0,0.65);
+    }
+    .badge {
+      width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #03101a; display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; font-weight: 900;
+    }
+    h1 { font-size: 1.45rem; font-weight: 800; margin-bottom: 8px; }
+    p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin-bottom: 20px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px;
+      border-radius: 999px; background: rgba(16,185,129,0.12);
+      border: 1px solid rgba(16,185,129,0.32); color: #34d399; font-size: 0.8rem; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge" id="gw-badge">P</div>
+    <h1 id="gw-title">Secure Relay Gateway</h1>
+    <p id="gw-desc">سرور در دسترس و آماده سرویس‌دهی است. برای مشاهده کانفیگ‌ها و وضعیت اشتراک، از لینک اختصاصی اشتراک خود استفاده نمایید.</p>
+    <div class="pill">● Online • TLS Encrypted</div>
+  </main>
+  <script>
+    try {
+      const saved = JSON.parse(localStorage.getItem('pg_custom_sub_cfg_v1') || '{}');
+      if (saved.brandName) {
+        document.getElementById('gw-title').textContent = saved.brandName + ' Gateway';
+        document.getElementById('gw-badge').textContent = saved.brandName.slice(0, 1).toUpperCase();
+      }
+    } catch (_) {}
+  </script>
+</body>
+</html>

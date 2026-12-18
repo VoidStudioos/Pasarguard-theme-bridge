@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="bridge-cyan">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>{{ user.username }} — BridgeVPN</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <style>
+    :root {
+      --bg: #060b16;
+      --bg-2: #030711;
+      --card: rgba(11, 19, 36, 0.78);
+      --border: rgba(56, 189, 248, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #06b6d4;
+      --accent-2: #3b82f6;
+      --glow-a: rgba(6, 182, 212, 0.24);
+      --glow-b: rgba(59, 130, 246, 0.18);
+      --radius: 18px;
+      --blur: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Vazirmatn', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 70% 50% at 15% -5%, var(--glow-a), transparent 68%),
+        radial-gradient(ellipse 60% 45% at 88% 105%, var(--glow-b), transparent 68%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px 14px 56px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(circle at 50% 20%, rgba(0,0,0,0.65), transparent 80%);
+      -webkit-mask-image: radial-gradient(circle at 50% 20%, rgba(0,0,0,0.65), transparent 80%);
+      z-index: 0;
+    }
+
+    .container { position: relative; z-index: 1; max-width: 840px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(var(--blur)) saturate(140%);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 45px -15px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    /* Header */
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-logo { width:44px; height:44px; flex-shrink:0; filter:drop-shadow(0 4px 12px var(--glow-a)); }
+    .brand-title {
+      font-size:1.15rem; font-weight:800;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .brand-sub { font-size:0.76rem; color:var(--muted); }
+    .topbar-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+    .pill-btn, .lang-select {
+      display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px;
+      border:1px solid var(--border); background:rgba(255,255,255,0.04); color:var(--text);
+      font-family:inherit; font-size:0.78rem; font-weight:600; cursor:pointer; text-decoration:none;
+      transition:all 0.16s ease;
+    }
+    .lang-select option { background:#0b1324; color:#f1f5f9; }
+    .pill-btn:hover, .lang-select:hover { border-color:var(--accent); background:rgba(255,255,255,0.08); }
+
+    /* Theme Bar */
+    .theme-strip { display:flex; align-items:center; gap:8px; padding:10px 14px; overflow-x:auto; scrollbar-width:none; }
+    .theme-strip::-webkit-scrollbar { display:none; }
+    .theme-chip {
+      display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px;
+      border:1px solid var(--border); background:transparent; color:var(--muted);
+      font-family:inherit; font-size:0.74rem; font-weight:600; white-space:nowrap; cursor:pointer;
+    }
+    .theme-chip.active, .theme-chip:hover { color:var(--text); border-color:var(--accent); background:rgba(255,255,255,0.06); }
+    .theme-dot { width:10px; height:10px; border-radius:50%; }
+
+    /* Hero Card + SVG Gauge */
+    .hero-card { padding:22px 20px; display:flex; flex-direction:column; gap:18px; }
+    .user-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .user-identity { display:flex; align-items:center; gap:12px; }
+    .avatar {
+      width:48px; height:48px; border-radius:14px;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#03101a;
+      display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.2rem;
+      box-shadow:0 8px 20px -6px var(--glow-a);
+    }
+    .username { font-size:1.2rem; font-weight:800; }
+    .status-badge { padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; }
+    .status-active { background:rgba(16,185,129,0.14); color:#34d399; border:1px solid rgba(16,185,129,0.35); }
+    .status-limited { background:rgba(245,158,11,0.14); color:#fbbf24; border:1px solid rgba(245,158,11,0.35); }
+    .status-on_hold { background:rgba(56,189,248,0.14); color:#38bdf8; border:1px solid rgba(56,189,248,0.35); }
+    .status-expired, .status-disabled { background:rgba(239,68,68,0.14); color:#f87171; border:1px solid rgba(239,68,68,0.35); }
+
+    .overview-split { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+    .gauge-wrap { position:relative; width:104px; height:104px; flex-shrink:0; }
+    .gauge-ring { width:100%; height:100%; }
+    .gauge-track { fill:none; stroke:rgba(148,163,184,0.16); stroke-width:9; }
+    .gauge-fill { fill:none; stroke:var(--accent); stroke-width:9; stroke-linecap:round; transition:stroke-dasharray 0.55s ease; }
+    .gauge-center {
+      position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      font-size:1.1rem; font-weight:800;
+    }
+
+    .usage-col { flex:1; min-width:220px; display:flex; flex-direction:column; gap:10px; }
+    .usage-labels { display:flex; justify-content:space-between; font-size:0.86rem; color:var(--muted); }
+    .usage-labels strong { color:var(--text); }
+    .progress-track { width:100%; height:10px; border-radius:999px; background:rgba(148,163,184,0.16); overflow:hidden; }
+    .progress-fill { height:100%; border-radius:999px; background:linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow:0 0 14px var(--glow-a); transition:width 0.5s ease; }
+
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:10px; }
+    .stat-tile { padding:12px 14px; border-radius:14px; background:rgba(255,255,255,0.03); border:1px solid rgba(148,163,184,0.13); }
+    .stat-label { font-size:0.75rem; color:var(--muted); margin-bottom:4px; }
+    .stat-value { font-size:0.96rem; font-weight:700; }
+
+    /* Quick Subscription Links Grid (Sub / Mihomo / Xray JSON) */
+    .quick-links-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; }
+    .btn-primary {
+      display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 15px;
+      border-radius:12px; border:none; background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:#03101a; font-family:inherit; font-size:0.82rem; font-weight:800; cursor:pointer; text-decoration:none;
+      box-shadow:0 8px 20px -6px var(--glow-a); transition:filter 0.16s ease, transform 0.16s ease;
+    }
+    .btn-primary:hover { filter:brightness(1.08); transform:translateY(-1px); }
+    .btn-ghost {
+      display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px;
+      border-radius:11px; border:1px solid var(--border); background:rgba(255,255,255,0.04);
+      color:var(--text); font-family:inherit; font-size:0.79rem; font-weight:600; cursor:pointer; text-decoration:none;
+    }
+    .btn-ghost:hover { border-color:var(--accent); background:rgba(255,255,255,0.09); }
+
+    .section { padding:18px 20px; display:flex; flex-direction:column; gap:14px; }
+    .section-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .section-title { font-size:1rem; font-weight:800; }
+
+    .links-list { display:flex; flex-direction:column; gap:9px; }
+    .link-row {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:11px 13px; border-radius:14px; background:rgba(255,255,255,0.03);
+      border:1px solid rgba(148,163,184,0.14); flex-wrap:wrap;
+    }
+    .link-meta { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+    .proto-badge { padding:3px 8px; border-radius:8px; font-size:0.7rem; font-weight:800; background:rgba(6,182,212,0.14); color:var(--accent); border:1px solid var(--border); flex-shrink:0; }
+    .link-name { font-size:0.86rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .link-actions { display:flex; align-items:center; gap:6px; }
+
+    .apps-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(235px, 1fr)); gap:12px; }
+    .app-card { padding:14px; border-radius:15px; background:rgba(255,255,255,0.03); border:1px solid rgba(148,163,184,0.14); display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+    .app-top { display:flex; align-items:center; gap:10px; }
+    .app-icon { width:38px; height:38px; border-radius:10px; object-fit:cover; }
+    .app-name { font-size:0.92rem; font-weight:700; }
+    .app-plat { font-size:0.72rem; color:var(--muted); text-transform:uppercase; }
+    .app-desc { font-size:0.79rem; color:var(--muted); }
+    .app-btns { display:flex; flex-wrap:wrap; gap:6px; }
+
+    /* Toast & Dialog */
+    .toast {
+      position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(16px);
+      padding:9px 18px; border-radius:999px; background:var(--accent); color:#03101a;
+      font-size:0.82rem; font-weight:800; opacity:0; pointer-events:none;
+      transition:all 0.2s ease; z-index:1100; box-shadow:0 10px 30px rgba(0,0,0,0.45);
+    }
+    .toast.visible { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    .modal-backdrop { position:fixed; inset:0; background:rgba(2,6,23,0.75); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; z-index:999; padding:16px; }
+    .modal-backdrop.open { display:flex; }
+    .modal-box { max-width:360px; width:100%; padding:22px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px; }
+    #qr-container { background:#ffffff; padding:12px; border-radius:16px; display:inline-flex; }
+
+    dialog#copy-dialog {
+      margin:auto; padding:20px; border-radius:16px; border:1px solid var(--border);
+      background:#0b1324; color:#f1f5f9; max-width:420px; width:92%;
+    }
+    dialog#copy-dialog::backdrop { background:rgba(2,6,23,0.72); backdrop-filter:blur(6px); }
+    dialog#copy-dialog textarea {
+      width:100%; margin:10px 0; padding:10px; border-radius:10px; border:1px solid var(--border);
+      background:rgba(255,255,255,0.06); color:#fff; font-family:monospace; font-size:12px;
+    }
+
+    html[data-theme='arctic-frost'] {
+      --bg:#f1f5f9; --bg-2:#e2e8f0; --card:rgba(255,255,255,0.86); --border:rgba(2,132,199,0.22);
+      --text:#0f172a; --muted:#64748b; --accent:#0284c7; --accent-2:#06b6d4;
+      --glow-a:rgba(2,132,199,0.14); --glow-b:rgba(6,182,212,0.12);
+    }
+    html[data-theme='arctic-frost'] .btn-primary { color:#ffffff; }
+    html[data-theme='arctic-frost'] .lang-select option { background:#ffffff; color:#0f172a; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="glass topbar">
+      <div class="brand">
+        <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+          <defs>
+            <linearGradient id="bv-g" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#22d3ee"/><stop offset="50%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#2563eb"/>
+            </linearGradient>
+          </defs>
+          <rect x="10" y="10" width="100" height="100" rx="28" fill="#07101f" stroke="url(#bv-g)" stroke-width="4"/>
+          <path d="M24 78 C40 40, 80 40, 96 78" stroke="url(#bv-g)" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M38 36 V84 M82 36 V84" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/>
+          <path d="M52 49 V76 M60 47 V76 M68 49 V76" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M20 77 H100" stroke="url(#bv-g)" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="brand-title">BridgeVPN</div>
+          <div class="brand-sub" data-i18n="subtitle">پنل اشتراک امن و پرسرعت</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="pill-btn" onclick="openQrModal(SUB_DATA.links.subscription)" data-i18n="subQr">QR اشتراک</button>
+        <select id="language-select" class="lang-select" aria-label="Language">
+          <option value="fa">فارسی</option>
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+          <option value="zh">简体中文</option>
+        </select>
+      </div>
+    </header>
+
+    <nav class="glass theme-strip" aria-label="Theme Switcher">
+      <button type="button" class="theme-chip active" data-t="bridge-cyan" onclick="setTheme('bridge-cyan')"><span class="theme-dot" style="background:#06b6d4"></span>Bridge Cyan</button>
+      <button type="button" class="theme-chip" data-t="pasarguard-royal" onclick="setTheme('pasarguard-royal')"><span class="theme-dot" style="background:#f59e0b"></span>Royal Gold</button>
+      <button type="button" class="theme-chip" data-t="nebula-violet" onclick="setTheme('nebula-violet')"><span class="theme-dot" style="background:#8b5cf6"></span>Nebula Violet</button>
+      <button type="button" class="theme-chip" data-t="emerald-matrix" onclick="setTheme('emerald-matrix')"><span class="theme-dot" style="background:#10b981"></span>Emerald Matrix</button>
+      <button type="button" class="theme-chip" data-t="crimson-eclipse" onclick="setTheme('crimson-eclipse')"><span class="theme-dot" style="background:#f43f5e"></span>Crimson Eclipse</button>
+      <button type="button" class="theme-chip" data-t="sunset-aurora" onclick="setTheme('sunset-aurora')"><span class="theme-dot" style="background:#f97316"></span>Sunset Aurora</button>
+      <button type="button" class="theme-chip" data-t="arctic-frost" onclick="setTheme('arctic-frost')"><span class="theme-dot" style="background:#0284c7"></span>Arctic Frost</button>
+      <button type="button" class="theme-chip" data-t="titanium-mono" onclick="setTheme('titanium-mono')"><span class="theme-dot" style="background:#e4e4e7"></span>Titanium Mono</button>
+      <button type="button" class="theme-chip" data-t="cyberpunk-neon" onclick="setTheme('cyberpunk-neon')"><span class="theme-dot" style="background:#eab308"></span>Cyberpunk Neon</button>
+      <button type="button" class="theme-chip" data-t="midnight-indigo" onclick="setTheme('midnight-indigo')"><span class="theme-dot" style="background:#6366f1"></span>Midnight Indigo</button>
+      <button type="button" class="theme-chip" data-t="rose-quartz" onclick="setTheme('rose-quartz')"><span class="theme-dot" style="background:#f472b6"></span>Rose Quartz</button>
+      <button type="button" class="theme-chip" data-t="matcha-sage" onclick="setTheme('matcha-sage')"><span class="theme-dot" style="background:#84cc16"></span>Matcha Sage</button>
+    </nav>
+
+    {% if announce %}
+    <div class="glass" style="padding:14px 18px;border-color:var(--accent);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="font-size:0.88rem">{{ announce | replace('\n', '<br>' | safe) }}</div>
+      {% if announce_url %}<a href="{{ announce_url }}" target="_blank" rel="noreferrer" class="btn-ghost" data-i18n="moreInfo">اطلاعات بیشتر</a>{% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Overview & Gauge -->
+    <section class="glass hero-card">
+      <div class="user-head">
+        <div class="user-identity">
+          <div class="avatar">{{ user.username[:1] | upper }}</div>
+          <div>
+            <div class="username" dir="ltr">{{ user.username }}</div>
+            <div class="brand-sub" data-i18n="accountLabel">شناسه کاربری BridgeVPN</div>
+          </div>
+        </div>
+        <span class="status-badge" id="status-badge">—</span>
+      </div>
+
+      <div class="overview-split">
+        <div class="gauge-wrap" id="gauge-wrap">
+          <svg class="gauge-ring" viewBox="0 0 120 120">
+            <circle class="gauge-track" cx="60" cy="60" r="52"/>
+            <circle class="gauge-fill" id="gauge-fill" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="gauge-center" dir="ltr"><span id="percent-text">0%</span></div>
+        </div>
+
+        <div class="usage-col">
+          <div class="usage-labels">
+            <span><span data-i18n="usedLabel">مصرف‌شده:</span> <strong id="used-vol" dir="ltr">—</strong></span>
+            <span><span data-i18n="totalLabel">حجم کل:</span> <strong id="total-vol" dir="ltr">—</strong></span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <div class="stat-label" data-i18n="remainingTraffic">حجم باقی‌مانده</div>
+              <div class="stat-value" id="rem-vol" dir="ltr">—</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label" data-i18n="remainingDays">روزهای باقی‌مانده</div>
+              <div class="stat-value" id="rem-days">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-links-grid">
+        <button type="button" class="btn-primary" onclick="copyAction(SUB_DATA.links.subscription, 'linkCopied')" data-i18n="copySub">کپی لینک اشتراک</button>
+        <button type="button" class="btn-ghost" onclick="copyAction(SUB_DATA.links.mihomo, 'linkCopied')" data-i18n="copyMihomo">کپی لینک Clash / Mihomo</button>
+        <button type="button" class="btn-ghost" onclick="copyAction(SUB_DATA.links.json, 'linkCopied')" data-i18n="copyJson">کپی لینک Xray JSON</button>
+      </div>
+    </section>
+
+    <!-- Individual Configs -->
+    <section class="glass section" id="configs-section" hidden>
+      <div class="section-head">
+        <h2 class="section-title" data-i18n="configsTitle">کانفیگ‌های اتصال</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-primary" onclick="copyAllConfigs()" data-i18n="copyAll">کپی همه کانفیگ‌ها</button>
+          <button type="button" class="btn-ghost" onclick="copyBase64Configs()">Base64</button>
+        </div>
+      </div>
+      <div class="links-list" id="links-container"></div>
+    </section>
+
+    {% if apps %}
+    <section class="glass section">
+      <div class="section-head"><h2 class="section-title" data-i18n="appsTitle">اپلیکیشن‌های پیشنهادی</h2></div>
+      <div class="apps-grid">
+        {% for app in apps %}
+        {% set plat = app.platform.value if app.platform is defined and app.platform.value is defined else app.platform %}
+        <div class="app-card">
+          <div>
+            <div class="app-top">
+              {% if app.icon_url %}<img src="{{ app.icon_url }}" alt="{{ app.name }}" class="app-icon" />{% endif %}
+              <div>
+                <div class="app-name">{{ app.name }}</div>
+                {% if plat %}<div class="app-plat">{{ plat }}</div>{% endif %}
+              </div>
+            </div>
+            {% if app.description %}<p class="app-desc" style="margin-top:8px">{{ app.description.get('fa') or app.description.get('en') or '' }}</p>{% endif %}
+          </div>
+          <div class="app-btns">
+            {% if app.import_url %}<a href="{{ app.import_url }}" target="_blank" rel="noreferrer" class="btn-primary" style="padding:6px 12px;font-size:0.75rem" data-i18n="importApp">افزودن خودکار</a>{% endif %}
+            {% if app.download_links %}{% for dl in app.download_links %}<a href="{{ dl.url }}" target="_blank" rel="noreferrer" class="btn-ghost" style="padding:6px 10px;font-size:0.73rem">{{ dl.name }}</a>{% endfor %}{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <footer style="text-align:center;font-size:0.78rem;color:var(--muted)">Powered by <strong>BridgeVPN</strong> × <strong>PasarGuard</strong></footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="qr-modal" onclick="closeQrModal()">
+    <div class="glass modal-box" onclick="event.stopPropagation()">
+      <h3 style="font-size:1rem;font-weight:800" data-i18n="qrTitle">اسکن کد QR</h3>
+      <div id="qr-container"></div>
+      <button type="button" class="btn-primary" onclick="closeQrModal()" style="width:100%" data-i18n="close">بستن</button>
+    </div>
+  </div>
+
+  <dialog id="copy-dialog">
+    <h3 style="font-size:0.95rem;font-weight:800" data-i18n="manualCopy">کپی دستی</h3>
+    <textarea id="copy-value" dir="ltr" rows="3" readonly></textarea>
+    <form method="dialog"><button type="submit" class="btn-primary" style="width:100%" data-i18n="close">بستن</button></form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    const subUrlObj = new URL(window.location.href);
+    subUrlObj.hash = '';
+    subUrlObj.search = '';
+    const subBase = subUrlObj.href.replace(/\/$/, '');
+
+    const statusCode = {{ (user.status.value if user.status is defined and user.status.value is defined else user.status) | tojson }};
+    function calcDaysLeft(ts) {
+      return ts > 0 ? Math.max(0, Math.ceil((ts * 1000 - Date.now()) / 86400000)) : null;
+    }
+
+    const SUB_DATA = {
+      username: {{ user.username | tojson }},
+      status: statusCode,
+      usedBytes: {{ user.used_traffic | default(0, true) | int }},
+      totalBytes: {{ user.data_limit | default(0, true) | int }},
+      remainingDays: statusCode === 'on_hold'
+        ? ({{ ((user.on_hold_expire_duration or 0) / 86400) | round(0, "ceil") | int }} || null)
+        : calcDaysLeft({{ user.expire.timestamp() | int if user.expire else 0 }}),
+      links: {
+        subscription: subUrlObj.href,
+        mihomo: subBase + '/clash_meta',
+        json: subBase + '/xray'
+      },
+      configs: {{ (links or []) | tojson }}
+    };
+
+    const THEME_TOKENS = {
+      'bridge-cyan':     { bg:'#060b16', bg2:'#030711', card:'rgba(11,19,36,0.78)', border:'rgba(56,189,248,0.22)', text:'#f1f5f9', muted:'#94a3b8', accent:'#06b6d4', accent2:'#3b82f6', glowA:'rgba(6,182,212,0.24)', glowB:'rgba(59,130,246,0.18)' },
+      'pasarguard-royal':{ bg:'#0b0a08', bg2:'#050403', card:'rgba(20,18,14,0.82)', border:'rgba(245,158,11,0.24)', text:'#fafaf9', muted:'#a8a29e', accent:'#f59e0b', accent2:'#fbbf24', glowA:'rgba(245,158,11,0.20)', glowB:'rgba(217,119,6,0.14)' },
+      'nebula-violet':   { bg:'#090614', bg2:'#04020a', card:'rgba(18,13,36,0.80)', border:'rgba(139,92,246,0.25)', text:'#f8fafc', muted:'#a59ec2', accent:'#8b5cf6', accent2:'#ec4899', glowA:'rgba(139,92,246,0.24)', glowB:'rgba(236,72,153,0.16)' },
+      'emerald-matrix':  { bg:'#040c09', bg2:'#020705', card:'rgba(9,23,18,0.82)', border:'rgba(16,185,129,0.24)', text:'#ecfdf5', muted:'#86a99c', accent:'#10b981', accent2:'#14b8a6', glowA:'rgba(16,185,129,0.22)', glowB:'rgba(20,184,166,0.16)' },
+      'crimson-eclipse': { bg:'#0d0608', bg2:'#070304', card:'rgba(24,12,16,0.82)', border:'rgba(244,63,94,0.25)', text:'#fff1f2', muted:'#b3959c', accent:'#f43f5e', accent2:'#fb7185', glowA:'rgba(244,63,94,0.22)', glowB:'rgba(225,29,72,0.15)' },
+      'sunset-aurora':   { bg:'#0d0712', bg2:'#060309', card:'rgba(24,14,33,0.80)', border:'rgba(249,115,22,0.24)', text:'#fdf8f6', muted:'#b4a1be', accent:'#f97316', accent2:'#ec4899', glowA:'rgba(249,115,22,0.22)', glowB:'rgba(236,72,153,0.18)' },
+      'arctic-frost':    { bg:'#f1f5f9', bg2:'#e2e8f0', card:'rgba(255,255,255,0.86)', border:'rgba(2,132,199,0.22)', text:'#0f172a', muted:'#64748b', accent:'#0284c7', accent2:'#06b6d4', glowA:'rgba(2,132,199,0.14)', glowB:'rgba(6,182,212,0.12)' },
+      'titanium-mono':   { bg:'#09090b', bg2:'#040406', card:'rgba(18,18,21,0.84)', border:'rgba(228,228,231,0.18)', text:'#fafafa', muted:'#a1a1aa', accent:'#e4e4e7', accent2:'#71717a', glowA:'rgba(228,228,231,0.12)', glowB:'rgba(113,113,122,0.10)' },
+      'cyberpunk-neon':  { bg:'#09090d', bg2:'#040407', card:'rgba(18,18,26,0.84)', border:'rgba(234,179,8,0.24)', text:'#fefce8', muted:'#a1a1b5', accent:'#eab308', accent2:'#ec4899', glowA:'rgba(234,179,8,0.22)', glowB:'rgba(236,72,153,0.16)' },
+      'midnight-indigo': { bg:'#050816', bg2:'#03050f', card:'rgba(11,16,38,0.80)', border:'rgba(99,102,241,0.25)', text:'#eef2ff', muted:'#94a3b8', accent:'#6366f1', accent2:'#38bdf8', glowA:'rgba(99,102,241,0.24)', glowB:'rgba(56,189,248,0.16)' },
+      'rose-quartz':     { bg:'#10080d', bg2:'#080407', card:'rgba(26,15,22,0.82)', border:'rgba(244,114,182,0.25)', text:'#fdf2f8', muted:'#bca1b0', accent:'#f472b6', accent2:'#fb923c', glowA:'rgba(244,114,182,0.22)', glowB:'rgba(251,146,60,0.16)' },
+      'matcha-sage':     { bg:'#070b06', bg2:'#040603', card:'rgba(14,21,12,0.84)', border:'rgba(132,204,22,0.22)', text:'#f7fee7', muted:'#96a88e', accent:'#84cc16', accent2:'#22c55e', glowA:'rgba(132,204,22,0.20)', glowB:'rgba(34,197,94,0.15)' }
+    };
+
+    const I18N = {
+      fa: {
+        dir:'rtl', subtitle:'پنل اشتراک امن و پرسرعت', subQr:'QR اشتراک', moreInfo:'اطلاعات بیشتر',
+        accountLabel:'شناسه کاربری BridgeVPN', usedLabel:'مصرف‌شده:', totalLabel:'حجم کل:',
+        remainingTraffic:'حجم باقی‌مانده', remainingDays:'روزهای باقی‌مانده', unlimited:'نامحدود', daysUnit:'روز',
+        copySub:'کپی لینک اشتراک', copyMihomo:'کپی لینک Clash / Mihomo', copyJson:'کپی لینک Xray JSON',
+        configsTitle:'کانفیگ‌های اتصال', copyAll:'کپی همه کانفیگ‌ها', copy:'کپی',
+        appsTitle:'اپلیکیشن‌های پیشنهادی', importApp:'افزودن خودکار', qrTitle:'اسکن کد QR', close:'بستن',
+        manualCopy:'کپی دستی', linkCopied:'لینک کپی شد!', configCopied:'کانفیگ کپی شد!',
+        active:'فعال', limited:'اتمام حجم', on_hold:'در انتظار اتصال', expired:'منقضی', disabled:'غیرفعال'
+      },
+      en: {
+        dir:'ltr', subtitle:'High-Speed Encrypted Access', subQr:'Sub QR', moreInfo:'More Info',
+        accountLabel:'BridgeVPN Account', usedLabel:'Used:', totalLabel:'Total:',
+        remainingTraffic:'Remaining Data', remainingDays:'Days Remaining', unlimited:'Unlimited', daysUnit:'days',
+        copySub:'Copy Subscription Link', copyMihomo:'Copy Clash / Mihomo', copyJson:'Copy Xray JSON',
+        configsTitle:'Connection Configs', copyAll:'Copy All Configs', copy:'Copy',
+        appsTitle:'Recommended Apps', importApp:'Quick Import', qrTitle:'Scan QR Code', close:'Close',
+        manualCopy:'Manual Copy', linkCopied:'Link copied!', configCopied:'Config copied!',
+        active:'Active', limited:'Limited', on_hold:'On Hold', expired:'Expired', disabled:'Disabled'
+      },
+      ru: {
+        dir:'ltr', subtitle:'Безопасный и быстрый VPN', subQr:'QR подписки', moreInfo:'Подробнее',
+        accountLabel:'Аккаунт BridgeVPN', usedLabel:'Использовано:', totalLabel:'Всего:',
+        remainingTraffic:'Остаток трафика', remainingDays:'Осталось дней', unlimited:'Безлимит', daysUnit:'дн.',
+        copySub:'Копировать подписку', copyMihomo:'Ссылка Clash / Mihomo', copyJson:'Ссылка Xray JSON',
+        configsTitle:'Конфигурации', copyAll:'Копировать все', copy:'Копировать',
+        appsTitle:'Приложения', importApp:'Импорт', qrTitle:'QR-код', close:'Закрыть',
+        manualCopy:'Копировать вручную', linkCopied:'Ссылка скопирована!', configCopied:'Конфиг скопирован!',
+        active:'Активна', limited:'Лимит', on_hold:'Ожидание', expired:'Истекла', disabled:'Отключена'
+      },
+      zh: {
+        dir:'ltr', subtitle:'高速安全加密订阅', subQr:'订阅二维码', moreInfo:'更多信息',
+        accountLabel:'BridgeVPN 账户', usedLabel:'已用:', totalLabel:'总计:',
+        remainingTraffic:'剩余流量', remainingDays:'剩余天数', unlimited:'无限制', daysUnit:'天',
+        copySub:'复制订阅链接', copyMihomo:'复制 Clash / Mihomo', copyJson:'复制 Xray JSON',
+        configsTitle:'节点配置', copyAll:'复制全部', copy:'复制',
+        appsTitle:'推荐应用', importApp:'一键导入', qrTitle:'扫描二维码', close:'关闭',
+        manualCopy:'手动复制', linkCopied:'链接已复制！', configCopied:'配置已复制！',
+        active:'有效', limited:'已达上限', on_hold:'待激活', expired:'已过期', disabled:'已禁用'
+      }
+    };
+
+    let currentLang = localStorage.getItem('pgb_sub_lang') || 'fa';
+    if (!I18N[currentLang]) currentLang = 'fa';
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const idx = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+      return (bytes / Math.pow(1024, idx)).toFixed(idx >= 2 ? 2 : 0) + ' ' + units[idx];
+    }
+
+    function setTheme(id) {
+      const t = THEME_TOKENS[id] || THEME_TOKENS['bridge-cyan'];
+      const r = document.documentElement;
+      r.setAttribute('data-theme', id);
+      r.style.setProperty('--bg', t.bg); r.style.setProperty('--bg-2', t.bg2);
+      r.style.setProperty('--card', t.card); r.style.setProperty('--border', t.border);
+      r.style.setProperty('--text', t.text); r.style.setProperty('--muted', t.muted);
+      r.style.setProperty('--accent', t.accent); r.style.setProperty('--accent-2', t.accent2);
+      r.style.setProperty('--glow-a', t.glowA); r.style.setProperty('--glow-b', t.glowB);
+      localStorage.setItem('pgb_sub_theme', id);
+      document.querySelectorAll('.theme-chip').forEach(c => c.classList.toggle('active', c.dataset.t === id));
+    }
+
+    function renderStats() {
+      const d = I18N[currentLang];
+      const badge = document.getElementById('status-badge');
+      badge.className = 'status-badge status-' + SUB_DATA.status;
+      badge.textContent = d[SUB_DATA.status] || SUB_DATA.status;
+
+      const unlimited = !SUB_DATA.totalBytes || SUB_DATA.totalBytes <= 0;
+      const pct = unlimited ? 0 : Math.min(100, Math.round((SUB_DATA.usedBytes / SUB_DATA.totalBytes) * 100));
+      document.getElementById('used-vol').textContent = formatBytes(SUB_DATA.usedBytes);
+      document.getElementById('total-vol').textContent = unlimited ? d.unlimited : formatBytes(SUB_DATA.totalBytes);
+      document.getElementById('rem-vol').textContent = unlimited ? d.unlimited : formatBytes(Math.max(0, SUB_DATA.totalBytes - SUB_DATA.usedBytes));
+      document.getElementById('rem-days').textContent = SUB_DATA.remainingDays == null ? d.unlimited : `${SUB_DATA.remainingDays} ${d.daysUnit}`;
+      document.getElementById('percent-text').textContent = unlimited ? '∞' : pct + '%';
+      document.getElementById('progress-fill').style.width = (unlimited ? 100 : pct) + '%';
+      document.getElementById('gauge-fill').setAttribute('stroke-dasharray', `${unlimited ? 100 : pct} 100`);
+    }
+
+    function applyLang(lang) {
+      currentLang = I18N[lang] ? lang : 'fa';
+      localStorage.setItem('pgb_sub_lang', currentLang);
+      const d = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = d.dir;
+      document.getElementById('language-select').value = currentLang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (d[k]) el.textContent = d[k];
+      });
+      renderStats();
+    }
+
+    function renderConfigs() {
+      const container = document.getElementById('links-container');
+      const sec = document.getElementById('configs-section');
+      const valid = SUB_DATA.configs.filter(Boolean);
+      if (!valid.length || (SUB_DATA.status !== 'active' && SUB_DATA.status !== 'on_hold')) {
+        sec.hidden = true;
+        return;
+      }
+      sec.hidden = false;
+      container.innerHTML = '';
+      valid.forEach((raw, idx) => {
+        const proto = (raw.split('://')[0] || 'CFG').toUpperCase();
+        let label = 'Server #' + (idx + 1);
+        if (raw.startsWith('vmess://')) {
+          try { const p = JSON.parse(atob(raw.replace('vmess://', ''))); if (p.ps) label = p.ps; } catch (_) {}
+        } else if (raw.includes('#')) {
+          try { label = decodeURIComponent(raw.split('#').slice(1).join('#')); } catch (_) {}
+        }
+        const row = document.createElement('div');
+        row.className = 'link-row';
+        row.innerHTML = `
+          <div class="link-meta">
+            <span class="proto-badge">${proto}</span>
+            <span class="link-name"></span>
+          </div>
+          <div class="link-actions">
+            <button type="button" class="btn-ghost" data-i18n="copy">${I18N[currentLang].copy}</button>
+            <button type="button" class="btn-ghost">QR</button>
+          </div>`;
+        row.querySelector('.link-name').textContent = label;
+        const [copyBtn, qrBtn] = row.querySelectorAll('button');
+        copyBtn.onclick = () => copyAction(raw, 'configCopied');
+        qrBtn.onclick = () => openQrModal(raw);
+        container.appendChild(row);
+      });
+    }
+
+    let toastTimer;
+    function showToast(key) {
+      const el = document.getElementById('toast');
+      el.textContent = I18N[currentLang][key] || key;
+      el.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('visible'), 2000);
+    }
+
+    async function copyAction(val, msgKey) {
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast(msgKey);
+      } catch (_) {
+        const dlg = document.getElementById('copy-dialog');
+        document.getElementById('copy-value').value = val;
+        if (!dlg.open) dlg.showModal();
+      }
+    }
+
+    function copyAllConfigs() {
+      if (SUB_DATA.configs.length) copyAction(SUB_DATA.configs.join('\n'), 'configCopied');
+    }
+    function copyBase64Configs() {
+      if (SUB_DATA.configs.length) copyAction(btoa(unescape(encodeURIComponent(SUB_DATA.configs.join('\n')))), 'configCopied');
+    }
+
+    function openQrModal(text) {
+      const c = document.getElementById('qr-container');
+      c.innerHTML = '';
+      if (window.QRCode) new QRCode(c, { text, width: 220, height: 220 });
+      else c.textContent = text;
+      document.getElementById('qr-modal').classList.add('open');
+    }
+    function closeQrModal() { document.getElementById('qr-modal').classList.remove('open'); }
+
+    document.getElementById('language-select').addEventListener('change', e => applyLang(e.target.value));
+    setTheme(localStorage.getItem('pgb_sub_theme') || 'bridge-cyan');
+    renderConfigs();
+    applyLang(currentLang);
+  </script>
+</body>
+</html>

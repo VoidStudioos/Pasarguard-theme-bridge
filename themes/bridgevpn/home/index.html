@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BridgeVPN — Edge Network Gateway</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <style>
+    :root {
+      --bg: #060b16;
+      --card: rgba(11, 19, 36, 0.78);
+      --accent: #06b6d4;
+      --accent2: #3b82f6;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(56, 189, 248, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(6, 182, 212, 0.22), transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(59, 130, 246, 0.18), transparent 48%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      max-width: 460px;
+      width: 100%;
+      background: var(--card);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.65);
+    }
+    .logo {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 18px;
+      filter: drop-shadow(0 6px 18px rgba(6, 182, 212, 0.35));
+    }
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #67e8f9, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #34d399;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+      <defs>
+        <linearGradient id="g" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#22d3ee"/>
+          <stop offset="50%" stop-color="#0ea5e9"/>
+          <stop offset="100%" stop-color="#2563eb"/>
+        </linearGradient>
+      </defs>
+      <rect x="10" y="10" width="100" height="100" rx="28" fill="#07101f" stroke="url(#g)" stroke-width="4"/>
+      <path d="M24 78 C40 40, 80 40, 96 78" stroke="url(#g)" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M38 36 V84 M82 36 V84" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/>
+      <path d="M52 49 V76 M60 47 V76 M68 49 V76" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M20 77 H100" stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    <h1>BridgeVPN Edge Node</h1>
+    <p>درگاه امن و رمزنگاری‌شده شبکه BridgeVPN فعال است. برای مشاهده وضعیت اشتراک و دریافت کانفیگ‌ها از لینک اختصاصی اشتراک خود استفاده کنید.</p>
+    <div class="status-pill">
+      <span class="dot"></span>
+      <span>All Edge Relays Operational • TLS 1.3</span>
+    </div>
+  </main>
+</body>
+</html>

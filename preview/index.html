@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PasarGuard Theme Bridge — Interactive 8-Theme Preview</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <script src="../core/presets.js"></script>
+  <style>
+    :root {
+      --bg: #060b16;
+      --card: #0b1324;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #06b6d4;
+      --accent2: #3b82f6;
+      --border: rgba(56, 189, 248, 0.25);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Vazirmatn', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 16px 60px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 18px 22px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border);
+    }
+    .preset-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+    }
+    .preset-card {
+      padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border);
+      cursor: pointer; text-align: right; color: var(--text); font-family: inherit;
+      display: flex; align-items: center; justify-content: space-between; transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .preset-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .preset-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .swatch-pair { display: flex; gap: 4px; }
+    .swatch-dot { width: 16px; height: 16px; border-radius: 50%; }
+    .mock-shell {
+      display: grid; grid-template-columns: 240px 1fr; gap: 16px;
+      padding: 18px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border);
+    }
+    @media (max-width: 760px) { .mock-shell { grid-template-columns: 1fr; } }
+    .mock-sidebar {
+      padding: 14px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .nav-item { padding: 8px 12px; border-radius: 10px; font-size: 0.85rem; color: var(--muted); }
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #03101a; font-weight: 800;
+    }
+    .mock-main { display: flex; flex-direction: column; gap: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .kpi { padding: 14px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
+    .kpi-val { font-size: 1.35rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
+    .btn {
+      padding: 9px 16px; border-radius: 10px; border: none; font-family: inherit; font-weight: 700;
+      cursor: pointer; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #03101a;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1 style="font-size:1.3rem;font-weight:800">PasarGuard Theme Bridge — پیش‌نمایش زنده ۸ تم</h1>
+        <p style="font-size:0.84rem;color:var(--muted)">تم مورد نظر را انتخاب کنید تا ظاهر داشبورد مدیریت و صفحه اشتراک به‌صورت زنده تغییر کند.</p>
+      </div>
+      <span id="active-badge" style="padding:6px 14px;border-radius:999px;border:1px solid var(--border);font-size:0.8rem;font-weight:700">bridge-cyan</span>
+    </header>
+
+    <div class="preset-grid" id="preset-grid"></div>
+
+    <section class="mock-shell">
+      <aside class="mock-sidebar">
+        <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+          <img src="../themes/bridgevpn/dashboard/logo.svg" alt="BridgeVPN" style="width:34px;height:34px" />
+          <strong style="font-size:0.95rem">BridgeVPN Panel</strong>
+        </div>
+        <div class="nav-item active">داشبورد</div>
+        <div class="nav-item">کاربران (Users)</div>
+        <div class="nav-item">نودها و هسته‌ها</div>
+        <div class="nav-item">هاست‌ها</div>
+        <div class="nav-item">قالب اشتراک</div>
+        <div class="nav-item">تنظیمات تم</div>
+      </aside>
+
+      <main class="mock-main">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div style="font-size:0.78rem;color:var(--muted)">کاربران آنلاین</div>
+            <div class="kpi-val">1,482</div>
+          </div>
+          <div class="kpi">
+            <div style="font-size:0.78rem;color:var(--muted)">ترافیک مصرفی کل</div>
+            <div class="kpi-val">42.8 TB</div>
+          </div>
+          <div class="kpi">
+            <div style="font-size:0.78rem;color:var(--muted)">نودهای فعال</div>
+            <div class="kpi-val">14 / 14</div>
+          </div>
+        </div>
+        <div class="kpi" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <strong>نمونه دکمه و کارت شیشه‌ای</strong>
+            <p style="font-size:0.82rem;color:var(--muted)">هماهنگ با حالت شب/روز، فونت وزیرمتن و ساختار HSL پنل PasarGuard</p>
+          </div>
+          <button type="button" class="btn">ایجاد کاربر جدید</button>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    const { PRESETS, ORDER } = window.PG_BRIDGE_PRESETS;
+    const grid = document.getElementById('preset-grid');
+
+    function applyPreview(id) {
+      const p = PRESETS[id];
+      const r = document.documentElement;
+      r.style.setProperty('--bg', p.bgHex);
+      r.style.setProperty('--card', p.cardHex);
+      r.style.setProperty('--text', p.textHex);
+      r.style.setProperty('--muted', p.mutedHex);
+      r.style.setProperty('--accent', p.accentHex);
+      r.style.setProperty('--accent2', p.accent2Hex);
+      r.style.setProperty('--border', p.accentHex + '44');
+      document.getElementById('active-badge').textContent = p.name + ' (' + p.nameFa + ')';
+      document.querySelectorAll('.preset-card').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+    }
+
+    ORDER.forEach(id => {
+      const p = PRESETS[id];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preset-card';
+      btn.dataset.id = id;
+      btn.innerHTML = `
+        <div>
+          <div style="font-size:0.9rem;font-weight:700">${p.name}</div>
+          <div style="font-size:0.75rem;color:var(--muted)">${p.nameFa}</div>
+        </div>
+        <div class="swatch-pair">
+          <span class="swatch-dot" style="background:${p.accentHex}"></span>
+          <span class="swatch-dot" style="background:${p.accent2Hex}"></span>
+        </div>
+      `;
+      btn.onclick = () => applyPreview(id);
+      grid.appendChild(btn);
+    });
+
+    applyPreview('bridge-cyan');
+  </script>
+</body>
+</html>
